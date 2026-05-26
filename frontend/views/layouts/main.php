@@ -70,29 +70,36 @@ $mainClass = $isDashboard ? 'frontend-main dashboard-layout' : 'frontend-main';
 
         echo '<div class="d-flex align-items-center gap-2 ms-lg-3">';
 
-        /* Switch Dark / Light Mode */
-        echo Html::button(
-            '<span class="cop-theme-toggle-track">
-        <span class="cop-theme-toggle-thumb">
-            <i class="fas fa-moon"></i>
-        </span>
-    </span>',
-            [
-                'id' => 'copThemeToggle',
-                'class' => 'cop-theme-toggle',
-                'type' => 'button',
-                'title' => 'Alternar tema',
-                'aria-label' => 'Alternar entre modo escuro e modo claro',
-            ]
-        );
+
+        /* Switch Dark / Light Mode - apenas no dashboard */
+        if ($isDashboard) {
+            echo Html::button(
+                '<span class="cop-theme-toggle-track">
+            <span class="cop-theme-toggle-thumb">
+                <i class="fas fa-moon"></i>
+            </span>
+        </span>',
+                [
+                    'id' => 'copThemeToggle',
+                    'class' => 'cop-theme-toggle',
+                    'type' => 'button',
+                    'title' => 'Alternar tema',
+                    'aria-label' => 'Alternar entre modo escuro e modo claro',
+                ]
+            );
+        }
+
 
         if (Yii::$app->user->isGuest) {
             echo Html::a('Entrar', ['/site/login'], ['class' => 'btn btn-sm btn-ba5-primary']);
         } else {
             echo Html::beginForm(['/site/logout'], 'post', ['class' => 'm-0']);
             echo Html::submitButton(
-                'LOGOUT',
-                ['class' => 'btn btn-sm btn-ba5-secondary']
+                '<i class="fa-solid fa-right-from-bracket"></i> LOGOUT',
+                [
+                    'class' => 'btn btn-sm btn-ba5-secondary btn-ba5-logout',
+                    'encode' => false,
+                ]
             );
             echo Html::endForm();
         }
