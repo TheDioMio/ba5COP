@@ -38,15 +38,19 @@ class SiteController extends Controller
                     }
                     return Yii::$app->response->redirect('/site/login');
                 },
-                'except' => ['error'],
+                'except' => [
+                    'error',
+                    'error-page',
+                ],
                 'rules' => [
                     [
                         'allow' => true,
-                        'actions' => ['login', 'error', 'index', 'about', 'build-location-feature-collection', 'cop-data'],
+                        'actions' => ['login', 'error'],
                         'roles' => ['?'],
                     ],
                     [
                         'allow' => true,
+                        'actions' => ['index', 'about', 'cop-data'],
                         'roles' => ['@'],
                     ],
                 ],
@@ -322,10 +326,28 @@ class SiteController extends Controller
     /**
      * Endpoint JSON para o mapa read-only
      */
-    public function actionCopData()
-    {
+    public function actionCopData(){
+        if (!Yii::$app->user->can('cop.view')) {
+            return $this->redirect(['site/error-page', 'type' => 'forbidden']);
+        }
         Yii::$app->response->format = Response::FORMAT_JSON;
 
         return $this->buildLocationFeatureCollection();
+    }
+
+    public function actionErrorPage($type = 'generic') {
+        if (Yii::$app->user->isGuest) {
+            return $this->redirect(['/site/login']);
+        }
+
+        $allowedTypes = [
+            'forbidden',
+        ];
+
+        if (!in_array($type, $allowedTypes)) {
+            $type = 'forbidden';
+        }
+
+        return $this->render("errors/{$type}");
     }
 }

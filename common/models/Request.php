@@ -133,7 +133,12 @@ class Request extends \yii\db\ActiveRecord
     {
         return self::find()
             ->where(['is_external' => self::EXTERNAL_REQUEST])
-            ->andWhere(['status_type_id' => StatusType::STATUS_REQUEST_DONE])
+            ->andWhere([
+                'status_type_id' => [
+                    StatusType::STATUS_REQUEST_APPROVED,
+                    StatusType::STATUS_REQUEST_REJECTED,
+                ]
+            ])
             ->asArray()
             ->all();
     }
@@ -195,7 +200,6 @@ class Request extends \yii\db\ActiveRecord
             ->andWhere([
                 'status_type_id' => [
                     StatusType::STATUS_REQUEST_APPROVED,
-                    StatusType::STATUS_REQUEST_DONE,
                 ]
             ])
             ->with(['priority', 'statusType'])
@@ -319,7 +323,7 @@ class Request extends \yii\db\ActiveRecord
 
         $query = self::find()
             ->where(['request_type_id' => $requestType])
-            ->andWhere(['status_type_id' => StatusType::STATUS_REQUEST_DONE])
+            ->andWhere(['status_type_id' => StatusType::STATUS_REQUEST_APPROVED])
             ->andWhere(['>=', 'created_at', $comp1->format('Y-m-d H:i:s')])
             ->andWhere(['<', 'created_at', $comp2->format('Y-m-d H:i:s')]);
 
@@ -359,7 +363,6 @@ class Request extends \yii\db\ActiveRecord
             ->andWhere([
                 'status_type_id' => [
                     StatusType::STATUS_REQUEST_NEW,
-                    StatusType::STATUS_REQUEST_APPROVED,
                     StatusType::STATUS_REQUEST_IN_PROGRESS,
                 ],
             ])

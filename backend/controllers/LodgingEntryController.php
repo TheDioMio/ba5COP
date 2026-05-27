@@ -177,8 +177,20 @@ class LodgingEntryController extends Controller
         //Guarda o lodging_site_id antes do registo ser apagado, já que é necessário para o redirecionamento correto.
         $model = $this->findModel($id);
         $viewId = $model->lodging_site_id;
+        $bedsOccupied = $model->people_count;
+        $lodgingSite = $model->lodgingSite;
 
-        $this->findModel($id)->delete();
+        if ($model->checkout_at === null) {
+            $lodgingSite->capacity_available += $bedsOccupied;
+
+            if ($lodgingSite->capacity_available > $lodgingSite->capacity_total) {
+                $lodgingSite->capacity_available = $lodgingSite->capacity_total;
+            }
+
+            $lodgingSite->save(false);
+        }
+
+        $model->delete();
 
         return $this->redirect(['lodging-site/view', 'id' => $viewId]);
     }

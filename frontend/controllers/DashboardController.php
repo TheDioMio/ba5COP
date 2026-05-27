@@ -194,6 +194,9 @@ class DashboardController extends Controller
             'pagination' => false,
             'sort' => false,
         ]);
+
+        $externalEntries24H = LodgingEntry::getExternalEntriesWithin24H();
+        $externalExits24H = LodgingEntry::getExternalExitsWithin24H();
         // --- FIM EFETIVOS EXTERNOS ---
 
 
@@ -264,9 +267,9 @@ class DashboardController extends Controller
         $mealsGivenOntInternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_MEAL, 'yesterday', 'internal');
         $mealsGivenHjInternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_MEAL, 'today', 'internal');
 
-        $bedsGivenAccInternal = Request::getAllNumberRequestsOfType(RequestType::TYPE_BED);
-        $bedsGivenOntInternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_BED, 'yesterday');
-        $bedsGivenHjInternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_BED, 'today');
+        $bedsGivenAccInternal = Request::getAllNumberRequestsOfType(RequestType::TYPE_BED, 'internal');
+        $bedsGivenOntInternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_BED, 'yesterday', 'internal');
+        $bedsGivenHjInternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_BED, 'today', 'internal');
 
 
         //externo
@@ -354,8 +357,11 @@ class DashboardController extends Controller
             ? 'success'
             : ($energyPercentage >= 80 ? 'warning' : 'danger');
 
-        $mobilityPercentage = $totalCriticalRoads > 0
-            ? round(($openCriticalRoads / $totalCriticalRoads) * 100)
+        $totalMobilityCritical = $totalCriticalRoads + $totalCriticalParkings;
+        $openMobilityCritical = $openCriticalRoads + $openCriticalParkings;
+
+        $mobilityPercentage = $totalMobilityCritical > 0
+            ? round(($openMobilityCritical / $totalMobilityCritical) * 100)
             : 100;
 
         $mobilityState = $mobilityPercentage >= 90
@@ -495,6 +501,8 @@ class DashboardController extends Controller
             'criticalTasksDifference24H' => $criticalTasksDifference24H,
             'taskStatusFilter' => $taskStatusFilter,
             'taskStatusOptions' => $taskStatusOptions,
+            '$externalEntries24H' => $externalEntries24H,
+            '$externalExits24H' => $externalEntries24H,
         ]);
     }
 

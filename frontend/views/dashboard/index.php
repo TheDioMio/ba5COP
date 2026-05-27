@@ -54,7 +54,7 @@ $copMapOptions = [
                      data-bs-toggle="modal"
                      data-bs-target="#securityModal">
                 <span class="cop-kpi-label">Segurança</span>
-                <div class="cop-kpi-value is-warning"><?= count($securityIncidents) ?></div>
+                <div class="cop-kpi-value is-warning"><?= count($activeSecurityIncidents) ?></div>
                 <p>incidentes relacionados</p>
             </article>
 
@@ -74,7 +74,9 @@ $copMapOptions = [
                      data-bs-toggle="modal"
                      data-bs-target="#energyModal">
                 <span class="cop-kpi-label">Energia</span>
-                <div class="cop-kpi-value is-warning"><?=$totalOpPts . '/' . count($totalPts)?></div>
+                <div class="cop-kpi-value <?= $kpis['energy']['stateClass'] ?>">
+                    <?= $totalOpPts . '/' . count($totalPts) ?>
+                </div>
                 <p>postos de transformação</p>
             </article>
 
@@ -84,7 +86,9 @@ $copMapOptions = [
                      data-bs-toggle="modal"
                      data-bs-target="#waterModal">
                 <span class="cop-kpi-label">Água</span>
-                <div class="cop-kpi-value is-warning"><?= count($waterIncidents) ?></div>
+                <div class="cop-kpi-value <?= $kpis['water']['stateClass'] ?>">
+                    <?= count($activeWaterIncidents) ?>
+                </div>
                 <p>incidentes relacionados</p>
             </article>
 
@@ -945,7 +949,9 @@ $copMapOptions = [
     <div class="cop-modal-summary">
         <div class="cop-modal-kpi">
             <span class="cop-modal-kpi-label">Incidentes ativos</span>
-            <strong class="cop-modal-kpi-value is-warning"><?= count($activeSecurityIncidents) ?></strong>
+            <div class="cop-kpi-value <?= $kpis['security']['stateClass'] ?>">
+                <?= count($activeSecurityIncidents) ?>
+            </div>
         </div>
 
         <div class="cop-modal-kpi">
@@ -1027,7 +1033,9 @@ $copMapOptions = [
     <div class="cop-modal-summary">
         <div class="cop-modal-kpi">
             <span class="cop-modal-kpi-label">Incidentes ativos</span>
-            <strong class="cop-modal-kpi-value is-warning"><?= count($activeWaterIncidents) ?></strong>
+            <div class="cop-kpi-value <?= $kpis['water']['stateClass'] ?>">
+                <?= count($activeWaterIncidents) ?>
+            </div>
         </div>
 
         <div class="cop-modal-kpi">
@@ -1366,7 +1374,9 @@ $copMapOptions = [
     <div class="cop-modal-summary cop-modal-summary-3">
         <div class="cop-modal-kpi">
             <span class="cop-modal-kpi-label">Corredores Críticos</span>
-            <strong class="cop-modal-kpi-value is-success"><?= $openCriticalRoads . '/' . $totalCriticalRoads ?></strong>
+            <div class="cop-kpi-value <?= $kpis['mobility']['stateClass'] ?>">
+                <?= $openCriticalRoads . '/' . $totalCriticalRoads ?>
+            </div>
         </div>
 
         <div class="cop-modal-kpi">
@@ -1375,7 +1385,7 @@ $copMapOptions = [
         </div>
     </div>
 
-<?php if ($externalOccupancyProvider->getCount() > 0): ?>
+<?php if ($criticalRoadsProvider->getCount() > 0 || $criticalParkingsProvider->getCount() > 0): ?>
     <div class="row">
         <div class="col-md-6">
             <div class="cop-modal-table-wrap">
@@ -1485,7 +1495,9 @@ $copMapOptions = [
     <div class="cop-modal-summary text-center">
         <div class="cop-modal-kpi">
             <span class="cop-modal-kpi-label">% da vedação operacional</span>
-            <strong class="cop-modal-kpi-value is-warning"><?= $perimeterPercentage . '%' ?></strong>
+            <div class="cop-kpi-value <?= $kpis['perimeter']['stateClass'] ?>">
+                <?= $perimeterPercentage ?>%
+            </div>
         </div>
     </div>
 

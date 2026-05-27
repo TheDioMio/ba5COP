@@ -33,11 +33,9 @@ class StatusType extends \yii\db\ActiveRecord {
     public const STATUS_REQUEST_APPROVED = 12;
     public const STATUS_REQUEST_REJECTED = 13;
     public const STATUS_REQUEST_IN_PROGRESS = 14;
-    public const STATUS_REQUEST_DONE = 15;
 //-----------------------------------------------------\\
     public const STATUS_TASK_NEW = 7;
     public const STATUS_TASK_DOING = 8;
-    public const STATUS_TASK_BLOCKED = 9;
     public const STATUS_TASK_DONE = 10;
 //-----------------------------------------------------\\
     public const STATUS_DECISION_BEING_FOLLOWED = 17;
@@ -146,7 +144,6 @@ class StatusType extends \yii\db\ActiveRecord {
             case (self::STATUS_GREEN):
             case (self::STATUS_TASK_DONE):
             case (self::STATUS_INCIDENT_RESOLVED):
-            case (self::STATUS_REQUEST_DONE):
             case (self::STATUS_REQUEST_APPROVED):
                 return $label = 'badge bg-success';
 

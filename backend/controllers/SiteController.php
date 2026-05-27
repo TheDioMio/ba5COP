@@ -177,8 +177,7 @@ class SiteController extends Controller
         return $this->goHome();
     }
 
-    public function actionErrorPage($type = 'generic')
-    {
+    public function actionErrorPage($type = 'generic') {
         if (Yii::$app->user->isGuest) {
             return $this->redirect(['/site/login']);
         }

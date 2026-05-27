@@ -1252,3 +1252,236 @@ FILTROS MAPA LEAFLET
     color: #fee2e2;
     border: 1px solid rgba(248, 113, 113, 0.45);
 }
+
+/* =========================================
+   FRONTEND FORBIDDEN PAGE - DARK MODE
+========================================= */
+
+.frontend-error-wrapper {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+
+    background: transparent;
+}
+
+.frontend-error-card {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+
+    display: flex;
+    gap: 1.5rem;
+
+    padding: 2rem;
+    border-radius: 24px;
+
+    background: linear-gradient(
+            180deg,
+            rgba(20, 31, 46, 0.96) 0%,
+            rgba(14, 24, 36, 0.96) 100%
+    );
+
+    border: 1px solid var(--ba5-border);
+    box-shadow: var(--ba5-shadow);
+    overflow: hidden;
+}
+
+.frontend-error-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: none;
+    pointer-events: none;
+}
+
+.frontend-error-icon,
+.frontend-error-content {
+    position: relative;
+    z-index: 2;
+}
+
+.frontend-error-icon {
+    width: 76px;
+    height: 76px;
+    flex: 0 0 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 22px;
+
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    color: var(--cop-color-danger);
+
+    font-size: 1.85rem;
+
+    box-shadow:
+            inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+            0 14px 28px rgba(0, 0, 0, 0.22);
+}
+
+.frontend-error-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.frontend-error-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+
+    margin-bottom: .55rem;
+
+    font-size: .76rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+
+    color: var(--cop-color-danger);
+}
+
+.frontend-error-title {
+    margin: 0 0 .8rem;
+
+    font-size: clamp(1.9rem, 3vw, 2.55rem);
+    font-weight: 850;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+
+    color: var(--ba5-text);
+}
+
+.frontend-error-description {
+    margin: 0;
+
+    color: var(--ba5-muted);
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+.frontend-error-details {
+    margin-top: 1.35rem;
+
+    display: grid;
+    gap: .75rem;
+}
+
+.frontend-error-detail-item {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+
+    padding: .85rem .95rem;
+
+    border-radius: 16px;
+
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--ba5-border);
+
+    color: var(--ba5-muted);
+    font-size: .92rem;
+    line-height: 1.45;
+
+    transition:
+            transform .16s ease,
+            border-color .16s ease,
+            background .16s ease;
+}
+
+.frontend-error-detail-item i {
+    margin-top: .15rem;
+    color: var(--ba5-accent-2);
+}
+
+.frontend-error-actions {
+    margin-top: 1.7rem;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.frontend-error-btn-primary,
+.frontend-error-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+
+    min-height: 44px;
+    padding: .7rem 1.1rem;
+
+    border-radius: 12px;
+
+    font-weight: 700;
+    text-decoration: none;
+
+    transition:
+            transform .16s ease,
+            box-shadow .16s ease,
+            background .16s ease,
+            border-color .16s ease,
+            color .16s ease;
+}
+
+.frontend-error-btn-primary {
+    background: linear-gradient(135deg, var(--ba5-accent), #3e7fe8);
+    border: 0;
+    color: #fff;
+
+    box-shadow: 0 10px 24px rgba(95, 168, 255, 0.28);
+}
+
+.frontend-error-btn-primary:hover {
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px rgba(95, 168, 255, 0.34);
+}
+
+.frontend-error-btn-secondary {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--ba5-border);
+    color: var(--ba5-text);
+}
+
+.frontend-error-btn-secondary:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    transform: translateY(-1px);
+}
+
+@media (max-width: 576px) {
+    .frontend-error-wrapper {
+        padding: 1rem;
+        align-items: flex-start;
+    }
+
+    .frontend-error-card {
+        flex-direction: column;
+        padding: 1.5rem;
+        border-radius: 20px;
+    }
+
+    .frontend-error-icon {
+        width: 64px;
+        height: 64px;
+        flex-basis: 64px;
+        border-radius: 18px;
+        font-size: 1.5rem;
+    }
+
+    .frontend-error-actions {
+        flex-direction: column;
+    }
+
+    .frontend-error-btn-primary,
+    .frontend-error-btn-secondary {
+        width: 100%;
+    }
+}

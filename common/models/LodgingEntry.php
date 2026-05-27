@@ -35,7 +35,7 @@ class LodgingEntry extends \yii\db\ActiveRecord
     {
         return [
             [['notes'], 'default', 'value' => null],
-            [['lodging_site_id', 'people_count', 'checkin_at'], 'required'],
+            [['lodging_site_id', 'people_count', 'checkin_at', 'unit_id'], 'required'],
             [['lodging_site_id', 'people_count'], 'integer'],
             [['people_count'], 'validateCapacity'],  //regra de validar capacidade antes de os colocar lá.
             [['checkin_at', 'checkout_at'], 'safe'],
@@ -169,6 +169,24 @@ class LodgingEntry extends \yii\db\ActiveRecord
                 ['checkout_at' => null],
                 ['>', 'checkout_at', $datetime],
             ])
+            ->sum('people_count');
+    }
+
+    public static function getExternalEntriesWithin24H(): int
+    {
+        return (int) self::find()
+            ->joinWith('unit')
+            ->where(['>=', 'checkin_at', date('Y-m-d H:i:s', strtotime('-24 hours'))])
+            ->andWhere(['!=', 'unit.branch_id', 1])
+            ->sum('people_count');
+    }
+
+    public static function getExternalExitsWithin24H(): int
+    {
+        return (int) self::find()
+            ->joinWith('unit')
+            ->where(['>=', 'checkout_at', date('Y-m-d H:i:s', strtotime('-24 hours'))])
+            ->andWhere(['!=', 'unit.branch_id', 1])
             ->sum('people_count');
     }
 }
