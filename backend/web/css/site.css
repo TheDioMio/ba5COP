@@ -2115,3 +2115,37 @@ a.desc:after {
 .incident-task-action:visited {
     text-decoration: none !important;
 }
+
+.main-sidebar .sidebar {
+    height: calc(100vh - 74px);
+    display: flex;
+    flex-direction: column;
+}
+
+.main-sidebar .sidebar nav {
+    flex: 1;
+}
+
+.sidebar-logout {
+    margin-top: auto;
+    padding: 12px 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-logout-btn {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #ff6b6b;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.sidebar-logout-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 107, 107, 0.22);
+}

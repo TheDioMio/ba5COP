@@ -58,7 +58,7 @@ class StatusType extends \yii\db\ActiveRecord {
         return [
             [['entity_type_id', 'description'], 'required'],
             [['entity_type_id'], 'integer'],
-            [['description'], 'string', 'max' => 10],
+            [['description'], 'string', 'max' => 25],
             [['entity_type_id'], 'exist', 'skipOnError' => true, 'targetClass' => EntityType::class, 'targetAttribute' => ['entity_type_id' => 'id']],
         ];
     }
@@ -112,7 +112,7 @@ class StatusType extends \yii\db\ActiveRecord {
      */
     public function getRequests()
     {
-        return $this->hasMany(Request::class, ['status' => 'id']);
+        return $this->hasMany(Request::class, ['status_type_id' => 'id']);
     }
 
     /**

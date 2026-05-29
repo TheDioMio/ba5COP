@@ -5,6 +5,8 @@ const apiURL = "index.php?r=dashboard/meteo";
 const tafApiURL = "index.php?r=dashboard/taf";
 
 
+
+
 // ================================
 // FUNÇÕES AUXILIARES GERAIS
 // ================================

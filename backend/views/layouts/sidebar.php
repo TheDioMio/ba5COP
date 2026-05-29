@@ -183,6 +183,21 @@ $userLogado = Yii::$app->user->identity;
             ]);
             ?>
         </nav>
+
+        <div class="sidebar-logout">
+            <?= Html::a(
+                '<i class="fas fa-sign-out-alt"></i>',
+                ['/site/logout'],
+                [
+                    'class' => 'sidebar-logout-btn',
+                    'title' => 'Terminar sessão',
+                    'data' => [
+                        'method' => 'post',
+                    ],
+                ]
+            ) ?>
+        </div>
+
         <!-- /.sidebar-menu -->
     </div>
     <!-- /.sidebar -->

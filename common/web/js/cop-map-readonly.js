@@ -383,6 +383,11 @@ window.initCopMapReadOnly = function (opts) {
 
         if (statusType === 'GREEN' || statusType === 'OK') {
             filters.push('statusGreen');
+
+        }
+
+        if (Number(item.is_critical)) {
+            filters.push('criticalPoints');
         }
 
         if (entityType === 'lodging_site') {
