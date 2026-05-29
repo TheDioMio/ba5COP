@@ -87,8 +87,7 @@ class AuditLog extends \yii\db\ActiveRecord
         $log->occurred_at = date('Y-m-d H:i:s');
 
         if (!$log->save()) {
-            var_dump($log->errors);
-            die;
+            Yii::error($log->errors, __METHOD__);
         }
     }
 }
