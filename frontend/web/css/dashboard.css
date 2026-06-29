@@ -220,6 +220,8 @@ body.dashboard-page-body .frontend-main > .container-fluid {
     display: grid;
     grid-template-columns: repeat(10, minmax(0, 1fr));
     gap: var(--cop-gap-xs);
+    align-items: start;
+    grid-auto-rows: 78px;
 }
 
 .cop-main {
@@ -287,7 +289,16 @@ body.dashboard-page-body:not(.cop-light-mode) .cop-card:hover {
 }
 
 .cop-kpi-card {
-    padding: 12px 14px;
+    height: 78px;
+    min-height: 0;
+    overflow: hidden;
+
+    display: grid;
+    grid-template-rows: 18px 24px 14px;
+    row-gap: 3px;
+    align-content: start;
+
+    padding: 10px 12px;
 }
 
 .cop-module,
@@ -331,8 +342,13 @@ body.dashboard-page-body:not(.cop-light-mode) .cop-card:hover {
 }
 
 .cop-kpi-value {
-    margin-top: 8px;
-    font-size: clamp(1.2rem, 1.3vw, 1.8rem);
+    margin: 0;
+
+    display: flex;
+    align-items: center;
+
+    min-height: 24px;
+    font-size: clamp(1.15rem, 1.15vw, 1.55rem);
     line-height: 1;
     font-weight: 800;
     white-space: nowrap;
@@ -340,13 +356,20 @@ body.dashboard-page-body:not(.cop-light-mode) .cop-card:hover {
 }
 
 .cop-kpi-card p {
-    margin: 6px 0 0;
-    font-size: 0.78rem;
-    line-height: 1.25;
+    margin: 0;
+
+    min-height: 14px;
+    font-size: 0.68rem;
+    line-height: 14px;
     color: var(--ba5-muted);
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .cop-modal-kpi-value {
+    display: block;
     font-size: 2rem;
     font-weight: 700;
     line-height: 1;
@@ -663,11 +686,17 @@ body.dashboard-page-body:not(.cop-light-mode) .cop-bottom .cop-table tbody tr:ho
     min-width: 0;
 }
 
+.cop-modal-summary-2,
 .cop-modal-summary-3,
 .cop-modal-summary-4 {
     display: grid;
     gap: 16px;
     margin-bottom: 22px;
+}
+
+.cop-modal-summary-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
 }
 
 .cop-modal-summary-3 {
@@ -679,6 +708,10 @@ body.dashboard-page-body:not(.cop-light-mode) .cop-bottom .cop-table tbody tr:ho
 }
 
 .cop-modal-kpi {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+
     background: var(--cop-bg-modal-card);
     border: 1px solid rgba(59, 130, 246, 0.2);
     border-radius: var(--cop-radius-xl);
@@ -687,8 +720,10 @@ body.dashboard-page-body:not(.cop-light-mode) .cop-bottom .cop-table tbody tr:ho
 
 .cop-modal-kpi-label {
     display: block;
+    min-height: 34px;
     margin-bottom: 8px;
     font-size: 0.78rem;
+    line-height: 1.35;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--cop-color-accent-soft);
@@ -1210,13 +1245,24 @@ body.dashboard-page-body:not(.cop-light-mode) .cop-bottom .cop-table tbody tr:ho
    ========================================================= */
 
 .cop-kpi-head {
+    min-height: 18px;
+
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
 }
 
 .cop-kpi-time {
-    font-size: 0.75rem;
+    max-width: 82px;
+
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    font-size: 0.52rem;
+    line-height: 1;
     opacity: 0.7;
 }
 
@@ -1228,6 +1274,17 @@ body.dashboard-page-body:not(.cop-light-mode) .cop-bottom .cop-table tbody tr:ho
     padding: 10px;
     border-radius: 6px;
     font-family: monospace;
+}
+
+#meteoCard .cop-kpi-value {
+    min-height: 24px;
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
+}
+
+#meteoCard p {
+    font-size: 0.64rem;
+    line-height: 14px;
 }
 
 /* =========================================================
@@ -1309,6 +1366,7 @@ body.dashboard-page-body:not(.cop-light-mode) .cop-bottom .cop-table tbody tr:ho
 }
 
 @media (max-width: 575.98px) {
+    .cop-modal-summary-2,
     .cop-modal-summary-3,
     .cop-modal-summary-4,
     .cop-breakdown-grid {
@@ -1488,7 +1546,8 @@ body.dashboard-page-body:not(.cop-light-mode) .cop-bottom .cop-table tbody tr:ho
     display: grid;
     grid-template-columns: repeat(10, minmax(0, 1fr));
     gap: var(--cop-gap-xs);
-    align-items: stretch;
+    align-items: start;
+    grid-auto-rows: 78px;
     overflow: visible;
 }
 
@@ -1726,11 +1785,14 @@ FILTROS MAPA LEAFLET
 .cop-layer-filter-text {
     line-height: 1.2;
 }
+
 .cop-kpi-head {
+    min-height: 18px;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: .5rem;
+    gap: 4px;
 }
 
 .cop-kpi-indicators {

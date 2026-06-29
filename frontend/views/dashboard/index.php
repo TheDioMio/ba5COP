@@ -53,7 +53,10 @@ $copMapOptions = [
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#securityModal">
-                <span class="cop-kpi-label"><?=Html::encode('Segurança')?></span>
+                <div class="cop-kpi-head">
+                    <span class="cop-kpi-label"><?=Html::encode('Segurança')?></span>
+                    <span class="cop-kpi-indicators"></span>
+                </div>
                 <div class="cop-kpi-value is-warning"><?=Html::encode(count($activeSecurityIncidents))?></div>
                 <p><?=Html::encode('incidentes relacionados')?></p>
             </article>
@@ -63,7 +66,10 @@ $copMapOptions = [
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#perimeterModal">
-                <span class="cop-kpi-label"><?=Html::encode('Perímetro')?></span>
+                <div class="cop-kpi-head">
+                    <span class="cop-kpi-label"><?=Html::encode('Perímetro')?></span>
+                    <span class="cop-kpi-indicators"></span>
+                </div>
                 <div class="cop-kpi-value is-warning"><?=Html::encode($perimeterPercentage . '%')?></div>
                 <p><?=Html::encode('vedação operacional')?></p>
             </article>
@@ -73,7 +79,10 @@ $copMapOptions = [
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#energyModal">
-                <span class="cop-kpi-label"><?=Html::encode('Energia')?></span>
+                <div class="cop-kpi-head">
+                    <span class="cop-kpi-label"><?=Html::encode('Energia')?></span>
+                    <span class="cop-kpi-indicators"></span>
+                </div>
                 <div class="cop-kpi-value <?= Html::encode($kpis['energy']['stateClass'] )?>">
                     <?=Html::encode($totalOpPts . '/' . count($totalPts))?>
                 </div>
@@ -85,7 +94,10 @@ $copMapOptions = [
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#waterModal">
-                <span class="cop-kpi-label"><?=Html::encode('Água')?></span>
+                <div class="cop-kpi-head">
+                    <span class="cop-kpi-label"><?=Html::encode('Água')?></span>
+                    <span class="cop-kpi-indicators"></span>
+                </div>
                 <div class="cop-kpi-value <?=Html::encode($kpis['water']['stateClass'])?>">
                     <?=Html::encode(count($activeWaterIncidents))?>
                 </div>
@@ -97,7 +109,10 @@ $copMapOptions = [
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#mobilityModal">
-                <span class="cop-kpi-label"><?=Html::encode('Mobilidade')?></span>
+                <div class="cop-kpi-head">
+                    <span class="cop-kpi-label"><?=Html::encode('Mobilidade')?></span>
+                    <span class="cop-kpi-indicators"></span>
+                </div>
                 <div class="cop-kpi-value is-warning"><?= Html::encode($openCriticalRoads . '/' . $totalCriticalRoads)?></div>
                 <p><?=Html::encode('corredores críticos')?></p>
             </article>
@@ -107,13 +122,10 @@ $copMapOptions = [
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#bedsModal">
-
                 <div class="cop-kpi-head">
                     <span class="cop-kpi-label"><?=Html::encode('Camas')?></span>
-
                     <span class="cop-kpi-indicators">
             <span class="cop-kpi-semaphore <?=Html::encode($kpis['beds']['stateClass'])?>"></span>
-
             <?php if ($kpis['beds']['hasTrend']): ?>
                 <span class="cop-kpi-trend <?= Html::encode($kpis['beds']['trendClass'])?>"
                       title="<?= Html::encode($kpis['beds']['trendLabel'])?>">
@@ -131,7 +143,7 @@ $copMapOptions = [
                     <?=Html::encode('disponíveis')?>
                     <?php if (($availableBedsDifference24H ?? 0) != 0): ?>
                         <small class="cop-kpi-delta">
-                            <?= Html::encode(($availableBedsDifference24H > 0 ? '+' : '') . $availableBedsDifference24H . 'H24')?>
+                            <?= Html::encode(($availableBedsDifference24H > 0 ? '+' : '') . $availableBedsDifference24H . ' H24')?>
                         </small>
                     <?php endif; ?>
                 </p>
@@ -142,10 +154,8 @@ $copMapOptions = [
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#externalManpower">
-
                 <div class="cop-kpi-head">
                     <span class="cop-kpi-label"><?=Html::encode('Efetivos externos')?></span>
-
                     <span class="cop-kpi-indicators">
             <span class="cop-kpi-semaphore <?=Html::encode($kpis['externalOccupancy']['stateClass'])?>"></span>
 
@@ -166,7 +176,7 @@ $copMapOptions = [
                     <?=Html::encode('ativos')?>
                     <?php if (($externalOccupancyDifference24H ?? 0) != 0): ?>
                         <small class="cop-kpi-delta">
-                            <?=Html::encode(($externalOccupancyDifference24H > 0 ? '+' : '') . $externalOccupancyDifference24H . 'H24')?>
+                            <?=Html::encode(($externalOccupancyDifference24H > 0 ? '+' : '') . $externalOccupancyDifference24H . ' H24')?>
                         </small>
                     <?php endif; ?>
                 </p>
@@ -201,7 +211,7 @@ $copMapOptions = [
                     <?=Html::encode('pendentes')?>
                     <?php if (($externalRequestsDifference24H ?? 0) != 0): ?>
                         <small class="cop-kpi-delta">
-                            <?= Html::encode(($externalRequestsDifference24H > 0 ? '+' : '') . $externalRequestsDifference24H . 'H24')?>
+                            <?= Html::encode(($externalRequestsDifference24H > 0 ? '+' : '') . $externalRequestsDifference24H . ' H24')?>
                         </small>
                     <?php endif; ?>
                 </p>
@@ -236,7 +246,7 @@ $copMapOptions = [
                     <?=Html::encode('planeadas')?>
                     <?php if (($criticalTasksDifference24H ?? 0) != 0): ?>
                         <small class="cop-kpi-delta">
-                            <?= Html::encode(($criticalTasksDifference24H > 0 ? '+' : '') . $criticalTasksDifference24H . 'H24')?>
+                            <?= Html::encode(($criticalTasksDifference24H > 0 ? '+' : '') . $criticalTasksDifference24H . ' H24')?>
                         </small>
                     <?php endif; ?>
                 </p>
@@ -249,7 +259,9 @@ $copMapOptions = [
                      data-bs-target="#meteoModal">
                 <div class="cop-kpi-head">
                     <span class="cop-kpi-label"><?=Html::encode('Meteorologia')?></span>
+                    <span class="cop-kpi-indicators">
                     <small id="meteoTime" class="cop-kpi-time">--:--</small>
+                    </span>
                 </div>
                 <div id="meteoStatus" class="cop-kpi-value is-success">---</div>
                 <p id="meteoSummary"><?=Html::encode('LOADING...')?></p>
@@ -806,64 +818,6 @@ $copMapOptions = [
         </div>
     </div>
 
-<!--    <div class="cop-beds-dual-grid mb-4">-->
-<!---->
-<!--        <div class="cop-modal-section-card cop-beds-panel">-->
-<!--            <div class="cop-modal-section-head cop-beds-panel-head">-->
-<!--                <span class="cop-eyebrow">Indisponibilidade</span>-->
-<!--                <h6>Motivos atuais</h6>-->
-<!--            </div>-->
-<!---->
-<!--            <div class="cop-breakdown-grid">-->
-<!--                <div class="cop-breakdown-cell">-->
-<!--                    <span class="cop-breakdown-label">Telhado aberto</span>-->
-<!--                    <strong class="cop-breakdown-value">22</strong>-->
-<!--                    <small>camas</small>-->
-<!--                </div>-->
-<!---->
-<!--                <div class="cop-breakdown-cell">-->
-<!--                    <span class="cop-breakdown-label">Falha de água</span>-->
-<!--                    <strong class="cop-breakdown-value">18</strong>-->
-<!--                    <small>camas</small>-->
-<!--                </div>-->
-<!---->
-<!--                <div class="cop-breakdown-cell">-->
-<!--                    <span class="cop-breakdown-label">Falha elétrica</span>-->
-<!--                    <strong class="cop-breakdown-value">10</strong>-->
-<!--                    <small>camas</small>-->
-<!--                </div>-->
-<!---->
-<!--                <div class="cop-breakdown-cell">-->
-<!--                    <span class="cop-breakdown-label">Risco estrutural</span>-->
-<!--                    <strong class="cop-breakdown-value">6</strong>-->
-<!--                    <small>camas</small>-->
-<!--                </div>-->
-<!--            </div>-->
-<!--        </div>-->
-<!---->
-<!--        <div class="cop-modal-section-card cop-beds-panel">-->
-<!--            <div class="cop-modal-section-head cop-beds-panel-head">-->
-<!--                <span class="cop-eyebrow">Tendência 24h</span>-->
-<!--                <h6>Recuperação / perda provável</h6>-->
-<!--            </div>-->
-<!---->
-<!--            <div class="cop-trend-grid-modal">-->
-<!--                <div class="cop-trend-box-modal is-success">-->
-<!--                    <span>Camas a recuperar</span>-->
-<!--                    <strong>+20</strong>-->
-<!--                    <small>Bloco B após reposição elétrica e limpeza</small>-->
-<!--                </div>-->
-<!---->
-<!--                <div class="cop-trend-box-modal is-danger">-->
-<!--                    <span>Camas a perder se chover</span>-->
-<!--                    <strong>-10</strong>-->
-<!--                    <small>Bloco D com infiltrações ativas</small>-->
-<!--                </div>-->
-<!--            </div>-->
-<!--        </div>-->
-<!---->
-<!--    </div>-->
-
     <div class="cop-modal-section-head">
         <span class="cop-eyebrow"><?=Html::encode('Habitabilidade')?></span>
         <h6><?=Html::encode('Estado por alojamento')?></h6>
@@ -948,9 +902,9 @@ $copMapOptions = [
     <div class="cop-modal-summary">
         <div class="cop-modal-kpi">
             <span class="cop-modal-kpi-label"><?=Html::encode('Incidentes ativos')?></span>
-            <div class="cop-kpi-value <?=Html::encode($kpis['security']['stateClass'])?>">
+            <strong class="cop-modal-kpi-value <?=Html::encode($kpis['security']['stateClass'])?>">
                 <?=Html::encode(count($activeSecurityIncidents))?>
-            </div>
+            </strong>
         </div>
 
         <div class="cop-modal-kpi">
@@ -1370,10 +1324,10 @@ $copMapOptions = [
 ]);
 ?>
 
-    <div class="cop-modal-summary cop-modal-summary-3">
+    <div class="cop-modal-summary cop-modal-summary-2">
         <div class="cop-modal-kpi">
             <span class="cop-modal-kpi-label"><?=Html::encode('Corredores Críticos')?></span>
-            <div class="cop-kpi-value <?=Html::encode($kpis['mobility']['stateClass'])?>">
+            <div class="cop-modal-kpi-value <?=Html::encode($kpis['mobility']['stateClass'])?>">
                 <?=Html::encode($openCriticalRoads . '/' . $totalCriticalRoads)?>
             </div>
         </div>
