@@ -796,24 +796,14 @@ $copMapOptions = [
 ]);
 ?>
 
-    <div class="cop-modal-summary-4">
-        <div class="cop-modal-kpi">
-            <span class="cop-modal-kpi-label"><?=Html::encode('Camas operacionais')?></span>
-            <strong class="cop-modal-kpi-value"><?=Html::encode($operationalBeds ?? 0)?></strong>
-        </div>
-
-        <div class="cop-modal-kpi">
-            <span class="cop-modal-kpi-label"><?=Html::encode('Camas ocupadas')?></span>
-            <strong class="cop-modal-kpi-value"><?=Html::encode($occupiedBeds ?? 0)?></strong>
-        </div>
-
+    <div class="cop-modal-summary-2">
         <div class="cop-modal-kpi">
             <span class="cop-modal-kpi-label"><?=Html::encode('Camas disponíveis')?></span>
             <strong class="cop-modal-kpi-value is-success"><?=Html::encode($availableBeds ?? 0)?></strong>
         </div>
 
         <div class="cop-modal-kpi">
-            <span class="cop-modal-kpi-label"><?=Html::encode('Camas indisponíveis')?></span>
+            <span class="cop-modal-kpi-label"><?=Html::encode('Camas ocupadas')?></span>
             <strong class="cop-modal-kpi-value is-warning"><?=Html::encode($unavailableBeds ?? 0)?></strong>
         </div>
     </div>
@@ -836,12 +826,6 @@ $copMapOptions = [
                         'label' => 'Alojamento',
                         'value' => function ($model) {
                             return Html::encode($model->name ?? '—');
-                        },
-                    ],
-                    [
-                        'label' => 'Local',
-                        'value' => function ($model) {
-                            return Html::encode($model->location->name ?? '—');
                         },
                     ],
                     [
@@ -986,9 +970,9 @@ $copMapOptions = [
     <div class="cop-modal-summary">
         <div class="cop-modal-kpi">
             <span class="cop-modal-kpi-label"><?=Html::encode('Incidentes ativos')?></span>
-            <div class="cop-kpi-value <?=Html::encode($kpis['water']['stateClass'])?>">
+            <strong class="cop-modal-kpi-value <?=Html::encode($kpis['water']['stateClass'])?>">
                 <?=Html::encode(count($activeWaterIncidents))?>
-            </div>
+            </strong>
         </div>
 
         <div class="cop-modal-kpi">
