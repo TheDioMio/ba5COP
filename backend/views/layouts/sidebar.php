@@ -158,7 +158,7 @@ $userLogado = Yii::$app->user->identity;
                                 'options' => ['class' => 'danger-actions-header'],
                             ],
                             [
-                                'label' => '<span class="danger-action-label">Limpar mapa</span>',
+                                'label' => 'Limpar mapa',
                                 'url' => '#',
                                 'icon' => 'none',
                                 'encode' => false,

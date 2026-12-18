@@ -27,8 +27,7 @@ class AuditLogSearch extends AuditLog
         return Model::scenarios();
     }
 
-    public function search($params, $formName = null)
-    {
+    public function search($params, $formName = null) {
         $query = AuditLog::find()
             ->alias('al')
             ->joinWith([
@@ -141,7 +140,7 @@ class AuditLogSearch extends AuditLog
                 ['like', new Expression('CAST(al.entity_id AS CHAR)'), $this->entity_name],
                 ['like', 'et.name', $this->entity_name],
 
-                // nomes reais das entidades
+                //Nomes reais das entidades
                 ['like', 'l.name', $this->entity_name],
                 ['like', 'i.title', $this->entity_name],
                 ['like', 't.title', $this->entity_name],

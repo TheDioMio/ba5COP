@@ -129,27 +129,11 @@ class RequestController extends Controller
         ]);
     }
 
-    /**
-     * Displays a single Request model.
-     * @param int $id ID
-     * @return string
-     * @throws NotFoundHttpException if the model cannot be found
-     */
-    public function actionView($id)
-    {
+    public function actionView($id) {
         $model = $this->findModel($id);
 
-        $novoId = $this->getRequestStatusId('NOVO');
-        $emAnaliseId = $this->getRequestStatusId('EM ANÁLISE');
-
-        // Quando o utilizador abre os detalhes de um pedido NOVO,
-        // passa automaticamente para EM ANÁLISE
-        if (
-            $novoId !== null &&
-            $emAnaliseId !== null &&
-            (int)$model->status_type_id === (int)$novoId
-        ) {
-            $model->status_type_id = $emAnaliseId;
+        if ((int)$model->status_type_id === StatusType::STATUS_REQUEST_NEW) {
+            $model->status_type_id = StatusType::STATUS_REQUEST_IN_PROGRESS;
             $model->save(false, ['status_type_id']);
         }
 

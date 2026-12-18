@@ -214,7 +214,6 @@ class IncidentController extends Controller
     public function actionDone($id)
     {
         $model = $this->findModel($id);
-
         $openTasksCount = $model->getTasks()
             ->andWhere(['!=', 'status_type_id', StatusType::STATUS_TASK_DONE])
             ->count();

@@ -733,6 +733,10 @@ body.dashboard-page-body:not(.cop-light-mode) .cop-bottom .cop-table tbody tr:ho
     margin-bottom: 14px;
 }
 
+.cop-modal-table-wrap > .cop-modal-section-head {
+    margin-bottom: 0;
+    padding: 12px 16px;
+}
 .cop-modal-section-head h6 {
     margin: 4px 0 0;
     font-size: 1.02rem;

@@ -50,7 +50,7 @@ class SiteController extends Controller
                     ],
                     [
                         'allow' => true,
-                        'actions' => ['index', 'about', 'cop-data'],
+                        'actions' => ['index', 'about', 'cop-data', 'logout'],
                         'roles' => ['@'],
                     ],
                 ],
@@ -131,7 +131,7 @@ class SiteController extends Controller
     {
         Yii::$app->user->logout();
 
-        return $this->goHome();
+        return $this->redirect(['/site/login']);
     }
 
     /**

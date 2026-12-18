@@ -73,15 +73,12 @@ class UserForm extends Model
     public function save(): bool
     {
         $isNew = $this->_user === null;
-
         $user = $this->_user ?? new User();
-
         $user->email = $this->email;
         $user->username = $this->username;
         $user->status = $this->status;
 
         if ($isNew) {
-            // no create, password obrigatório
             if (empty($this->password)) {
                 $this->addError('password', 'Password é obrigatória ao criar utilizador.');
                 return false;
@@ -89,7 +86,6 @@ class UserForm extends Model
             $user->generateAuthKey();
         }
 
-        // no update, só muda se preenchida
         if (!empty($this->password)) {
             $user->setPassword($this->password);
         }
@@ -101,7 +97,6 @@ class UserForm extends Model
             return false;
         }
 
-        // RBAC: 1 role por user
         $auth = Yii::$app->authManager;
         $auth->revokeAll($user->id);
 
@@ -114,8 +109,6 @@ class UserForm extends Model
                 return false;
             }
         }
-
-        // atualiza referência interna
         $this->_user = $user;
         $this->id = (int)$user->id;
 

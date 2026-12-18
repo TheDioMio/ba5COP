@@ -96,37 +96,28 @@ class LodgingEntryController extends Controller
      * If creation is successful, the browser will be redirected to the 'view' page.
      * @return string|\yii\web\Response
      */
-    public function actionCreate($lodging_site_id)
-    {
+    public function actionCreate($lodging_site_id) {
         $model = new LodgingEntry();
         $model->lodging_site_id = $lodging_site_id;
         $model->checkin_at = date('Y-m-d H:i:s');
-
         $unitArray = Unit::dropDown();
 
         if ($this->request->isPost) {
             $model->load($this->request->post());
-
             $lodgingSite = $model->lodgingSite;
-
             if ($model->people_count > $lodgingSite->capacity_available) {
                 $model->addError('people_count', 'Não há camas disponíveis suficientes.');
             } else {
                 $transaction = Yii::$app->db->beginTransaction();
-
                 try {
                     if (!$model->save()) {
                         throw new \Exception('Erro ao guardar entrada.');
                     }
-
                     $lodgingSite->capacity_available -= $model->people_count;
-
                     if (!$lodgingSite->save(false)) {
                         throw new \Exception('Erro ao atualizar capacidade disponível.');
                     }
-
                     $transaction->commit();
-
                     return $this->redirect(['lodging-site/view', 'id' => $model->lodging_site_id]);
                 } catch (\Throwable $e) {
                     $transaction->rollBack();

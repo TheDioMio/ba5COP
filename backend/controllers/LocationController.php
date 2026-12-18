@@ -200,15 +200,11 @@ class LocationController extends Controller
      *
      * Isto permite ao mapa mostrar ambas as entidades ao mesmo tempo.
      */
-    public function actionMapIndex()
-    {
+    public function actionMapIndex() {
         Yii::$app->response->format = Response::FORMAT_JSON;
 
         $features = [];
 
-        // =========================
-        // LOCATIONS
-        // =========================
         $locations = Location::find()
             ->with(['locationType', 'statusType'])
             ->where(['not', ['geometry' => null]])
@@ -217,15 +213,11 @@ class LocationController extends Controller
 
         foreach ($locations as $location) {
             $feature = $location->toGeoJsonFeature();
-
             if ($feature !== null) {
                 $features[] = $feature;
             }
         }
 
-        // =========================
-        // LODGING SITES
-        // =========================
         $lodgingSites = LodgingSite::find()
             ->where(['not', ['geometry' => null]])
             ->andWhere(['<>', 'geometry', ''])
@@ -233,7 +225,6 @@ class LocationController extends Controller
 
         foreach ($lodgingSites as $lodgingSite) {
             $feature = $lodgingSite->toGeoJsonFeature();
-
             if ($feature !== null) {
                 $features[] = $feature;
             }
