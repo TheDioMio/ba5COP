@@ -35,7 +35,13 @@ class LodgingSite extends \yii\db\ActiveRecord
         return [
             [['notes', 'geometry'], 'default', 'value' => null],
             [['name', 'capacity_total', 'capacity_available'], 'required'],
-            [['capacity_total', 'capacity_available'], 'integer'],
+            [['capacity_total', 'capacity_available'], 'integer', 'min' => 0],
+            ['capacity_available', 'compare',
+                'compareAttribute' => 'capacity_total',
+                'operator' => '<=',
+                'type' => 'number',
+                'message' => 'A capacidade disponível não pode ser superior à capacidade total.',
+            ],
             [['notes', 'geometry'], 'string'],
             [['name'], 'string', 'max' => 30],
         ];
@@ -142,11 +148,9 @@ class LodgingSite extends \yii\db\ActiveRecord
      *
      * @return int
      */
-    public static function getTotalAvailableBeds() {
-        $overallBeds = self::getTotalBedsAll();
-        $takenBeds = LodgingEntry::getOverallOccupancy();
-
-        return $overallBeds - (int)($takenBeds ?? 0);
+    public static function getTotalAvailableBeds(): int
+    {
+        return (int) self::find()->sum('capacity_available');
     }
 
     /**
@@ -170,8 +174,8 @@ class LodgingSite extends \yii\db\ActiveRecord
      */
     public static function getTotalOperationalBeds(): int
     {
-        $total = self::find()->sum('capacity_available');
-        return (int)($total ?? 0);
+        return self::getTotalAvailableBeds()
+            + self::getTotalOccupiedBeds();
     }
 
     /**

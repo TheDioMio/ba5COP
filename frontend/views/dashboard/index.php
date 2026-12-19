@@ -804,7 +804,7 @@ $copMapOptions = [
 
         <div class="cop-modal-kpi">
             <span class="cop-modal-kpi-label"><?=Html::encode('Camas ocupadas')?></span>
-            <strong class="cop-modal-kpi-value is-warning"><?=Html::encode($unavailableBeds ?? 0)?></strong>
+            <strong class="cop-modal-kpi-value is-warning"><?= Html::encode($occupiedBeds ?? 0) ?></strong>
         </div>
     </div>
 
@@ -1140,7 +1140,7 @@ $copMapOptions = [
     <div class="cop-modal-summary">
         <div class="cop-modal-kpi">
             <span class="cop-modal-kpi-label"><?=Html::encode('Tarefas críticas pendentes')?></span>
-            <strong class="cop-modal-kpi-value is-warning"><?=Html::encode(count($activeCriticalTasks))?></strong>
+            <strong class="cop-modal-kpi-value <?= Html::encode($kpis['criticalTasks']['stateClass']) ?>"><?= Html::encode(count($activeCriticalTasks)) ?></strong>
         </div>
 
         <div class="cop-modal-kpi">

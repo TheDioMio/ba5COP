@@ -44,9 +44,10 @@ class LodgingEntryController extends Controller
                     ],
                 ],
                 'verbs' => [
-                    'class' => VerbFilter::className(),
+                    'class' => VerbFilter::class,
                     'actions' => [
                         'delete' => ['POST'],
+                        'checkout' => ['POST'],
                     ],
                 ],
             ]

@@ -378,12 +378,6 @@ class DashboardController extends Controller
             ? 'success'
             : 'danger';
 
-        $criticalTasksCount = count($activeCriticalTasks);
-
-        $criticalTasksState = $criticalTasksCount === 0
-            ? 'success'
-            : 'warning';
-
         $kpis = [
             // Só semáforo
             'security' => $this->buildKpi($securityState),

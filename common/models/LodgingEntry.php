@@ -36,7 +36,8 @@ class LodgingEntry extends \yii\db\ActiveRecord
         return [
             [['notes'], 'default', 'value' => null],
             [['lodging_site_id', 'people_count', 'checkin_at', 'unit_id'], 'required'],
-            [['lodging_site_id', 'people_count'], 'integer'],
+            [['lodging_site_id'], 'integer'],
+            [['people_count'], 'integer', 'min' => 1],
             [['people_count'], 'validateCapacity'],  //regra de validar capacidade antes de os colocar lá.
             [['checkin_at', 'checkout_at'], 'safe'],
             [['checkout_at'], 'default', 'value' => null],
