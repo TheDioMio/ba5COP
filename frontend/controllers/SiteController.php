@@ -36,7 +36,7 @@ class SiteController extends Controller
                     if (Yii::$app->user->can('login.frontend')) {
                         return Yii::$app->response->redirect(['/site/index']);
                     }
-                    return Yii::$app->response->redirect('/site/login');
+                    return Yii::$app->response->redirect(['/site/login']);
                 },
                 'except' => [
                     'error',
@@ -45,12 +45,17 @@ class SiteController extends Controller
                 'rules' => [
                     [
                         'allow' => true,
-                        'actions' => ['login', 'error'],
+                        'actions' => ['index', 'about', 'cop-data'],
+                        'roles' => ['?', '@'],
+                    ],
+                    [
+                        'allow' => true,
+                        'actions' => ['login'],
                         'roles' => ['?'],
                     ],
                     [
                         'allow' => true,
-                        'actions' => ['index', 'about', 'cop-data', 'logout'],
+                        'actions' => ['logout'],
                         'roles' => ['@'],
                     ],
                 ],
@@ -326,10 +331,8 @@ class SiteController extends Controller
     /**
      * Endpoint JSON para o mapa read-only
      */
-    public function actionCopData(){
-        if (!Yii::$app->user->can('cop.view')) {
-            return $this->redirect(['site/error-page', 'type' => 'forbidden']);
-        }
+    public function actionCopData()
+    {
         Yii::$app->response->format = Response::FORMAT_JSON;
 
         return $this->buildLocationFeatureCollection();
