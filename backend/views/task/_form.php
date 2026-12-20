@@ -12,6 +12,9 @@ use yii\widgets\ActiveForm;
 
     <?php $form = ActiveForm::begin(); ?>
 
+    <?php if (!($chooseIncident ?? false)): ?>
+        <?= Html::error($model, 'incident_id', ['class' => 'text-danger']) ?>
+    <?php endif; ?>
     <fieldset class="cop-fields">
         <legend>Tarefa</legend>
         <?php if ($chooseIncident ?? false): ?>

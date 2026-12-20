@@ -11,7 +11,7 @@ use common\models\LocationType;
 use common\models\LodgingEntry;
 use common\models\LodgingSite;
 use common\models\Request;
-use common\models\RequestType;
+use common\models\DashboardTrend;
 use common\models\StatusType;
 use common\models\Task;
 use Yii;
@@ -34,7 +34,7 @@ class DashboardController extends Controller
                     if (Yii::$app->user->can('login.frontend')) {
                         return Yii::$app->response->redirect(['/site/index']);
                     }
-                    return Yii::$app->response->redirect('/site/login');
+                    return Yii::$app->response->redirect(['/site/login']);
                 },
                 'except' => ['error'],
                 'rules' => [
@@ -102,9 +102,6 @@ class DashboardController extends Controller
         $occupiedBeds = LodgingSite::getTotalOccupiedBeds();
         $availableBeds = LodgingSite::getTotalAvailableBeds();
         $unavailableBeds = LodgingSite::getTotalUnavailableBeds();
-        $availableBedsYesterday = LodgingSite::getTotalAvailableBedsAt($yesterday);
-        $availableBedsDifference24H = $availableBeds - $availableBedsYesterday;
-
         //Data provider para o widget do KPI (listagem dos alojamentos com camas disponíveis)
         $availableLodgingsProvider = new ArrayDataProvider([
             'allModels' => $availableLodgings,
@@ -233,47 +230,7 @@ class DashboardController extends Controller
         // --- FIM VEDAÇÃO ---
 
 
-        // --- APOIOS PRESTADOS  ---
-        //externo e interno
-        $bathsGivenAccOverall = Request::getAllNumberRequestsOfType(RequestType::TYPE_BATH);
-        $bathsGivenOntOverall = Request::getRequestsOfTypeWithin(RequestType::TYPE_BATH, 'yesterday');
-        $bathsGivenHjOverall = Request::getRequestsOfTypeWithin(RequestType::TYPE_BATH, 'today');
-
-        $mealsGivenAccOverall = Request::getAllNumberRequestsOfType(RequestType::TYPE_MEAL);
-        $mealsGivenOntOverall = Request::getRequestsOfTypeWithin(RequestType::TYPE_MEAL, 'yesterday');
-        $mealsGivenHjOverall = Request::getRequestsOfTypeWithin(RequestType::TYPE_MEAL, 'today');
-
-        $bedsGivenAccOverall = Request::getAllNumberRequestsOfType(RequestType::TYPE_BED);
-        $bedsGivenOntOverall = Request::getRequestsOfTypeWithin(RequestType::TYPE_BED, 'yesterday');
-        $bedsGivenHjOverall = Request::getRequestsOfTypeWithin(RequestType::TYPE_BED, 'today');
-
-
-        //interno
-        $bathsGivenAccInternal = Request::getAllNumberRequestsOfType(RequestType::TYPE_BATH, 'internal');
-        $bathsGivenOntInternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_BATH, 'yesterday', 'internal');
-        $bathsGivenHjInternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_BATH, 'today', 'internal');
-
-        $mealsGivenAccInternal = Request::getAllNumberRequestsOfType(RequestType::TYPE_MEAL, 'internal');
-        $mealsGivenOntInternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_MEAL, 'yesterday', 'internal');
-        $mealsGivenHjInternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_MEAL, 'today', 'internal');
-
-        $bedsGivenAccInternal = Request::getAllNumberRequestsOfType(RequestType::TYPE_BED, 'internal');
-        $bedsGivenOntInternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_BED, 'yesterday', 'internal');
-        $bedsGivenHjInternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_BED, 'today', 'internal');
-
-
-        //externo
-        $bathsGivenAccExternal = Request::getAllNumberRequestsOfType(RequestType::TYPE_BATH, 'external');
-        $bathsGivenOntExternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_BATH, 'yesterday', 'external');
-        $bathsGivenHjExternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_BATH, 'today', 'external');
-
-        $mealsGivenAccExternal = Request::getAllNumberRequestsOfType(RequestType::TYPE_MEAL, 'external');
-        $mealsGivenOntExternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_MEAL, 'yesterday', 'external');
-        $mealsGivenHjExternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_MEAL, 'today', 'external');
-
-        $bedsGivenAccExternal = Request::getAllNumberRequestsOfType(RequestType::TYPE_BED, 'external');
-        $bedsGivenOntExternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_BED, 'yesterday', 'external');
-        $bedsGivenHjExternal = Request::getRequestsOfTypeWithin(RequestType::TYPE_BED, 'today', 'external');
+        $support = Request::supportTotals();
         // --- FIM APOIOS PRESTADOS ---
 
 
@@ -341,7 +298,7 @@ class DashboardController extends Controller
         $totalPtsCount = count($totalPts);
         $energyPercentage = $totalPtsCount > 0
             ? round(($totalOpPts / $totalPtsCount) * 100)
-            : 100;
+            : null;
 
         $energyState = $energyPercentage >= 95
             ? 'success'
@@ -352,7 +309,7 @@ class DashboardController extends Controller
 
         $mobilityPercentage = $totalMobilityCritical > 0
             ? round(($openMobilityCritical / $totalMobilityCritical) * 100)
-            : 100;
+            : null;
 
         $mobilityState = $mobilityPercentage >= 90
             ? 'success'
@@ -364,21 +321,12 @@ class DashboardController extends Controller
 
         $externalOccupancyState = $externalOccupancy > 0 ? 'success' : 'danger';
 
-        // Os estados atuais não permitem reconstruir quantos registos estavam ativos ontem.
-        $counts = [
-            'security' => $securityCount,
-            'water' => $waterCount,
-            'externalRequests' => $externalRequestsCount,
-            'criticalTasks' => $criticalTasksCount,
-        ];
-        $baseline = $this->recordCounts($counts, $now);
-
+        $trends = DashboardTrend::lastDay($now);
         $kpis = [
-            'perimeter' => $this->buildKpi($perimeterState),
-            'energy' => $this->buildKpi($energyState),
-            'mobility' => $this->buildKpi($mobilityState),
-            'meteo' => $this->buildKpi('success'),
-            'beds' => $this->buildKpi($bedsState, $availableBedsDifference24H, true),
+            'perimeter' => $this->buildKpi($perimeterPercentage === null ? 'neutral' : $perimeterState),
+            'energy' => $this->buildKpi($energyPercentage === null ? 'neutral' : $energyState),
+            'mobility' => $this->buildKpi($mobilityPercentage === null ? 'neutral' : $mobilityState),
+            'beds' => $this->buildKpi($bedsState, $trends['beds'] ?? 0, true),
             'externalOccupancy' => $this->buildKpi($externalOccupancyState, $externalOccupancyDifference24H, true),
         ];
 
@@ -389,11 +337,12 @@ class DashboardController extends Controller
             'externalRequests' => $externalRequestsState,
             'criticalTasks' => $criticalTasksState,
         ] as $key => $state) {
-            $difference = $baseline ? $counts[$key] - $baseline['counts'][$key] : null;
+            $difference = $trends[$key] ?? 0;
             $kpis[$key] = $this->buildKpi($state, $difference, false);
         }
 
-        return $this->render('index', [
+        $params = [
+            'generatedAt' => date(DATE_ATOM, $now),
             'availableBeds' => $availableBeds,
             'totalBeds' => $totalBeds,
             'operationalBeds' => $operationalBeds,
@@ -431,33 +380,7 @@ class DashboardController extends Controller
             'inAnalisisExternalRequests' => $inAnalisisExternalRequests,
             'acceptedExternalRequests' => $acceptedExternalRequests,
             'newExternalRequests' => $newExternalRequests,
-            'bathsGivenAccOverall' => $bathsGivenAccOverall,
-            'mealsGivenAccOverall' => $mealsGivenAccOverall,
-            'mealsGivenOntOverall' => $mealsGivenOntOverall,
-            'mealsGivenHjOverall' => $mealsGivenHjOverall,
-            'bathsGivenOntOverall' => $bathsGivenOntOverall,
-            'bathsGivenHjOverall' => $bathsGivenHjOverall,
-            'bathsGivenAccInternal' => $bathsGivenAccInternal,
-            'bathsGivenOntInternal' => $bathsGivenOntInternal,
-            'bathsGivenHjInternal' => $bathsGivenHjInternal,
-            'mealsGivenAccInternal' => $mealsGivenAccInternal,
-            'mealsGivenOntInternal' => $mealsGivenOntInternal,
-            'mealsGivenHjInternal' => $mealsGivenHjInternal,
-            'bathsGivenAccExternal' => $bathsGivenAccExternal,
-            'bathsGivenOntExternal' => $bathsGivenOntExternal,
-            'bathsGivenHjExternal' => $bathsGivenHjExternal,
-            'mealsGivenAccExternal' => $mealsGivenAccExternal,
-            'mealsGivenOntExternal' => $mealsGivenOntExternal,
-            'mealsGivenHjExternal' => $mealsGivenHjExternal,
-            'bedsGivenAccOverall' => $bedsGivenAccOverall,
-            'bedsGivenOntOverall' => $bedsGivenOntOverall,
-            'bedsGivenHjOverall' => $bedsGivenHjOverall,
-            'bedsGivenAccInternal' => $bedsGivenAccInternal,
-            'bedsGivenOntInternal' => $bedsGivenOntInternal,
-            'bedsGivenHjInternal' => $bedsGivenHjInternal,
-            'bedsGivenAccExternal' => $bedsGivenAccExternal,
-            'bedsGivenOntExternal' => $bedsGivenOntExternal,
-            'bedsGivenHjExternal' => $bedsGivenHjExternal,
+            'support' => $support,
             'navIDsArray' => $navIDsArray,
             'latest10Tasks' => $latest10Tasks,
             'latest10Decisions' => $latest10Decisions,
@@ -467,12 +390,16 @@ class DashboardController extends Controller
             'inopPtsProvider' => $inopPtsProvider,
             'totalOpPts' => $totalOpPts,
             'kpis' => $kpis,
-            'observedSince' => $baseline['time'] ?? null,
+            'observedSince' => $trends['since'],
             'taskStatusFilter' => $taskStatusFilter,
             'taskStatusOptions' => $taskStatusOptions,
             'externalEntries24H' => $externalEntries24H,
             'externalExits24H' => $externalExits24H,
-        ]);
+        ];
+        Yii::$app->response->headers->set('Cache-Control', 'private, no-store');
+        return Yii::$app->request->headers->get('X-COP-Refresh') === '1'
+            ? $this->renderPartial('index', $params)
+            : $this->render('index', $params);
     }
 
 
@@ -505,26 +432,6 @@ class DashboardController extends Controller
         return ['success' => false, 'message' => 'Sem dados meteorológicos disponíveis.'];
     }
 
-    /**
-     * Compara com a primeira leitura disponível nas últimas 24 h.
-     * Guarda apenas totais e limita o histórico a uma amostra por cinco minutos.
-     */
-    private function recordCounts(array $counts, int $now): ?array
-    {
-        $key = [__METHOD__, Yii::$app->db->dsn];
-        $history = Yii::$app->cache->get($key) ?: [];
-        $history = array_filter($history, static fn($row) =>
-            $row['time'] >= $now - 86400 && $row['time'] <= $now
-        );
-        $baseline = reset($history) ?: null;
-        $last = end($history);
-        if (!$last || $now - $last['time'] >= 300) {
-            $history[] = ['time' => $now, 'counts' => $counts];
-            Yii::$app->cache->set($key, array_values($history), 86400);
-        }
-        return $baseline;
-    }
-
     private function buildKpi(string $state, ?int $difference = null, bool $trendUpIsGood = true): array
     {
         $trend = $difference === null ? null : $this->getTrendFromDifference($difference);
@@ -544,6 +451,7 @@ class DashboardController extends Controller
     private function kpiStateClass(string $state): string
     {
         return match ($state) {
+            'neutral' => 'is-neutral',
             'success' => 'is-success',
             'danger' => 'is-danger',
             default => 'is-warning',

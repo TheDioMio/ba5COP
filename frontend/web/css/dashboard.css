@@ -2621,3 +2621,24 @@ body:has(.cop-expanded[open]) { overflow: hidden; }
     .cop-table { min-width: 470px; }
     .cop-bottom-wide .cop-table { min-width: 620px; }
 }
+
+.cop-topbar .cop-kpi-value.is-neutral,
+.cop-modal .is-neutral { color: #a6b8ca; font-size: 1.05rem; }
+.cop-light-mode .cop-kpi-value.is-neutral,
+.cop-light-mode .cop-modal .is-neutral { color: #485b70; }
+.cop-data-time.is-partial { color: #ffc966; }
+.cop-map-time {
+    display: none;
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    z-index: 450;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #102032e6;
+    pointer-events: none;
+}
+.cop-navbar-hidden .cop-map-time { display: block; }
+@media (max-width: 991px) {
+    .cop-map-time { display: block; }
+}

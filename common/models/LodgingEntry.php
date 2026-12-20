@@ -39,7 +39,9 @@ class LodgingEntry extends \yii\db\ActiveRecord
             [['lodging_site_id'], 'integer'],
             [['people_count'], 'integer', 'min' => 1],
             [['people_count'], 'validateCapacity'],  //regra de validar capacidade antes de os colocar lá.
-            [['checkin_at', 'checkout_at'], 'safe'],
+            ['checkin_at', 'date', 'format' => 'php:Y-m-d', 'strictDateFormat' => true,
+                'max' => date('Y-m-d'), 'tooBig' => 'A entrada não pode ser futura.'],
+            ['checkout_at', 'safe'],
             [['checkout_at'], 'default', 'value' => null],
             [['notes'], 'string', 'max' => 30],
             [['unit_id'], 'exist', 'skipOnError' => true, 'targetClass' => Unit::class, 'targetAttribute' => ['unit_id' => 'id']],
@@ -145,7 +147,7 @@ class LodgingEntry extends \yii\db\ActiveRecord
             $site = $this->lodgingSite; // Relação com o LodgingSite
 
             if ($site) {
-                $available = $site->getAvailableBeds(false);
+                $available = min($site->capacity_available, $site->capacity_total - $site->getOccupiedBeds());
 
                 // Se for um UPDATE, temos de somar o valor que já estava ocupado por este registo
                 // para não nos validarmos contra nós próprios

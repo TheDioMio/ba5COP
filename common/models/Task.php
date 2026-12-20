@@ -27,7 +27,9 @@ use Yii;
  * @property Priority $priority
  * @property StatusType $statusType
  */
-class Task extends \yii\db\ActiveRecord {
+class Task extends DashboardRecord
+{
+
     const MAX_PRIORITY = 1;
 
     /**
@@ -227,7 +229,7 @@ class Task extends \yii\db\ActiveRecord {
     {
         $query = self::find()
             ->with(['priority', 'assignedTo', 'statusType'])
-            ->orderBy(['priority_id' => SORT_ASC])
+            ->orderBy(['created_at' => SORT_DESC, 'id' => SORT_DESC])
             ->limit(10);
 
         if ($statusTypeId !== null) {
@@ -238,11 +240,23 @@ class Task extends \yii\db\ActiveRecord {
     }
 
 
-    /**
-     * Este metodo atualiza as tabelas auditLog para ter um histórico automático de mudanças.
-     * No caso, depois de uma ação CR(Create, Update), atualiza isso no auditLog.
-     */
+    public function beforeSave($insert)
+    {
+        // Bloquear primeiro o incidente, tal como no fecho e na mudança de local.
+        $incident = Incident::findBySql('SELECT * FROM {{%incident}} WHERE id = :id FOR UPDATE',
+            [':id' => $this->incident_id])->one();
+        $requiresActive = $insert || $this->isAttributeChanged('incident_id', false)
+            || (int)$this->status_type_id !== StatusType::STATUS_TASK_DONE;
+        if (!$incident || ($requiresActive && (int)$incident->status_type_id === StatusType::STATUS_INCIDENT_RESOLVED)) {
+            $this->addError('incident_id', 'Escolha um incidente que ainda esteja ativo.');
+            return false;
+        }
+        $this->location_id = $incident->location_id;
+        return parent::beforeSave($insert);
+    }
+
     public function afterSave($insert, $changedAttributes) {
+        parent::afterSave($insert, $changedAttributes);
         switch ($insert) {
             case (true):
                 $action = 'CREATE';
@@ -261,6 +275,7 @@ class Task extends \yii\db\ActiveRecord {
     }
 
     public function afterDelete() {
+        parent::afterDelete();
         $entityID = $this->entity_id;
         $userID = Yii::$app->user->id;
         $action = 'DELETE';

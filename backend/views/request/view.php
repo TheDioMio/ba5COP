@@ -107,6 +107,10 @@ $createdAt = Yii::$app->formatter->asDatetime($model->created_at, 'short');
                         </li>
                     </ul>
 
+                    <?php if ((int)$model->status_type_id === StatusType::STATUS_REQUEST_NEW): ?>
+                        <?= Html::a('Iniciar análise', ['start-review', 'id' => $model->id],
+                            ['class' => 'btn btn-primary btn-block mb-2', 'data-method' => 'post']) ?>
+                    <?php endif; ?>
                     <?php if ($isPending): ?>
                         <div class="row">
                             <div class="col-6">

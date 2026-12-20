@@ -279,7 +279,10 @@ window.initCopMap = function (opts) {
         });
 
         if (!res.ok) {
-            throw new Error(await res.text());
+            const data = await res.json().catch(() => null);
+            const error = new Error('HTTP ' + res.status);
+            if (data?.ok === false) error.feedback = data.message;
+            throw error;
         }
 
         return res.json();
@@ -428,7 +431,8 @@ window.initCopMap = function (opts) {
             await apiFetch(url);
         } catch (err) {
             console.error(err);
-            alert('Erro a apagar.');
+            drawnItems.addLayer(layer);
+            alert(err.feedback || 'Erro a apagar.');
         }
     });
 
@@ -540,7 +544,7 @@ window.initCopMap = function (opts) {
             resetForm();
         } catch (err) {
             console.error(err);
-            alert('Erro ao guardar.');
+            alert(err.feedback || 'Erro ao guardar.');
         }
     });
 

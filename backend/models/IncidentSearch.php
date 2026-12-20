@@ -12,8 +12,6 @@ class IncidentSearch extends Incident
     public $task_title;
     public $assigned_to;
     public $location_name;
-    public $tasks_count;
-    public $open_tasks_count;
 
     public function rules()
     {

@@ -92,7 +92,7 @@ php init --env=Development --overwrite=n
 
 1. Crie duas bases MySQL independentes. Importe `0_BD/ba5cop_11MAY.sql` numa base de desenvolvimento vazia. Para os testes, copie apenas a estrutura das tabelas para a segunda base.
 2. Configure a ligação de desenvolvimento em `common/config/main-local.php` e a de testes em `common/config/test-local.php`. Confirme que os nomes são diferentes antes de executar os testes, que alteram dados.
-3. Execute `php yii migrate/new` e verifique se há migrações pendentes.
+3. Confirme as migrações pendentes com `php yii migrate/new` e aplique-as com `php yii migrate` antes de abrir o painel. Ao preparar a base de testes, copie a estrutura já atualizada.
 4. Inicie os servidores em terminais separados. A variável `COP_FRONTEND_URL` define o destino de «Abrir COP» no painel de gestão.
 
 ```sh
@@ -101,6 +101,14 @@ COP_FRONTEND_URL=http://127.0.0.1:20080/ php -S 127.0.0.1:21080 -t backend/web
 ```
 
 Use `vendor/bin/codecept run` para correr os testes. O painel requer uma conta com as permissões adequadas. Os relatórios METAR e TAF dependem de acesso HTTPS a `aviationweather.gov`.
+
+Execute também `node --test frontend/tests/js/weather.test.js` para validar as regras das rajadas e a hora de Lisboa com observações simuladas.
+
+### Atualização do painel e dos apoios
+
+A migração `m261220_210000_dashboard_history` cria o campo `request.approved_at` e a tabela `dashboard_change`. Os apoios passam a contar no dia da aprovação. Os pedidos antigos sem data de aprovação conhecida conservam a data de criação como referência.
+
+O painel atualiza os dados operacionais, o mapa e a meteorologia em conjunto. Uma falha parcial identifica a fonte em falta e conserva a hora da última atualização completa. Durante as primeiras 24 horas, os cartões indicam desde quando há histórico. As alterações de camas livres, incidentes, pedidos e tarefas são registadas quando a aplicação grava os dados. Escritas diretas por SQL ficam fora deste histórico.
 
 ## Segurança e limitações
 

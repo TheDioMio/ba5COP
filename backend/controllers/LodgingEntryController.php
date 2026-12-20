@@ -218,7 +218,6 @@ class LodgingEntryController extends Controller
             if ($entry->checkout_at === null) {
                 $site = $this->lockSite($entry->lodging_site_id);
                 $site->capacity_available = min($site->capacity_total, $site->capacity_available + $entry->people_count);
-                $this->saveCapacity($site);
                 if (!$delete) {
                     $entry->checkout_at = date('Y-m-d H:i:s');
                     if (!$entry->save(false, ['checkout_at'])) {
@@ -231,6 +230,10 @@ class LodgingEntryController extends Controller
             }
             if ($delete && $entry->delete() !== 1) {
                 throw new \RuntimeException('Erro ao apagar entrada.');
+            }
+            // Libertar as vagas apenas depois de encerrar ou remover a entrada.
+            if (isset($site)) {
+                $this->saveCapacity($site);
             }
             return $entry->lodging_site_id;
         });

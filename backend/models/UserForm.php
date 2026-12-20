@@ -29,7 +29,8 @@ class UserForm extends Model
 
             [['email', 'username'], 'string', 'max' => 255],
             [['status'], 'integer'],
-            [['password'], 'string', 'min' => 6],
+            [['password'], 'string', 'min' => Yii::$app->params['user.passwordMinLength']],
+            ['password', 'required', 'when' => fn() => $this->_user === null, 'enableClientValidation' => false],
             [['role_name'], 'string', 'max' => 64],
 
             // validações únicas (ignora o próprio no update)
@@ -72,42 +73,44 @@ class UserForm extends Model
 
     public function save(): bool
     {
-        $isNew = $this->_user === null;
-        $user = $this->_user ?? new User();
-        $user->email = $this->email;
-        $user->username = $this->username;
-        $user->status = $this->status;
-
-        if ($isNew) {
-            if (empty($this->password)) {
-                $this->addError('password', 'Password é obrigatória ao criar utilizador.');
-                return false;
-            }
-            $user->generateAuthKey();
+        if (!$this->validate()) {
+            return false;
         }
-
-        if (!empty($this->password)) {
-            $user->setPassword($this->password);
-        }
-
-        if (!$user->save()) {
-            foreach ($user->errors as $attr => $errors) {
-                $this->addError($attr, implode(' ', $errors));
-            }
+        $auth = Yii::$app->authManager;
+        $role = $this->role_name ? $auth->getRole($this->role_name) : null;
+        if ($this->role_name && !$role) {
+            $this->addError('role_name', 'Perfil inválido.');
             return false;
         }
 
-        $auth = Yii::$app->authManager;
-        $auth->revokeAll($user->id);
+        $user = $this->_user ? clone $this->_user : new User();
+        $user->email = $this->email;
+        $user->username = $this->username;
+        $user->status = $this->status;
+        if ($user->isNewRecord) {
+            $user->generateAuthKey();
+        }
+        if ($this->password !== null && $this->password !== '') {
+            $user->setPassword($this->password);
+        }
 
-        if (!empty($this->role_name)) {
-            $role = $auth->getRole($this->role_name);
-            if ($role) {
-                $auth->assign($role, $user->id);
-            } else {
-                $this->addError('role_name', 'Role inválido.');
+        $transaction = User::getDb()->beginTransaction();
+        try {
+            if (!$user->save()) {
+                $transaction->rollBack();
+                $this->addErrors($user->getErrors());
                 return false;
             }
+            $auth->revokeAll($user->id);
+            if ($role !== null) {
+                $auth->assign($role, $user->id);
+            }
+            $transaction->commit();
+        } catch (\Throwable $error) {
+            $transaction->rollBack();
+            Yii::error($error, __METHOD__);
+            $this->addError('role_name', 'Não foi possível guardar a conta e o perfil. Nenhuma alteração foi aplicada.');
+            return false;
         }
         $this->_user = $user;
         $this->id = (int)$user->id;

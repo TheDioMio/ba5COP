@@ -17,8 +17,9 @@ use yii\helpers\ArrayHelper;
  *
  * @property LodgingEntry[] $lodgingEntries
  */
-class LodgingSite extends \yii\db\ActiveRecord
+class LodgingSite extends DashboardRecord
 {
+
     /**
      * {@inheritdoc}
      */
@@ -30,6 +31,18 @@ class LodgingSite extends \yii\db\ActiveRecord
     /**
      * {@inheritdoc}
      */
+    public function beforeSave($insert)
+    {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+        if (!$insert && $this->capacity_available + $this->getOccupiedBeds() > $this->capacity_total) {
+            $this->addError('capacity_available', 'As camas livres e ocupadas excedem a capacidade total.');
+            return false;
+        }
+        return true;
+    }
+
     public function rules()
     {
         return [
@@ -197,15 +210,6 @@ class LodgingSite extends \yii\db\ActiveRecord
     public static function getTotalUnavailableBeds(): int {
         $unavailable = self::getTotalBedsAll() - self::getTotalOperationalBeds();
         return max(0, $unavailable);
-    }
-
-    public static function getTotalAvailableBedsAt(string $datetime): int
-    {
-        $operationalBeds = self::getTotalOperationalBeds();
-
-        $occupiedBedsAt = LodgingEntry::getTotalOccupancyAt($datetime);
-
-        return max(0, $operationalBeds - $occupiedBedsAt);
     }
 
     /**

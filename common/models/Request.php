@@ -15,6 +15,7 @@ use Yii;
  * @property int $priority_id
  * @property int $status_type_id
  * @property string $created_at
+ * @property string|null $approved_at
  * @property int $entity_id
  * @property int|null $request_type_id
  * @property int|null $quantity
@@ -24,8 +25,9 @@ use Yii;
  * @property StatusType $statusType
  * @property RequestType $requestType
  */
-class Request extends \yii\db\ActiveRecord
+class Request extends DashboardRecord
 {
+
     const EXTERNAL_REQUEST = 1;
     const NOT_EXTERNAL_REQUEST = 0;
 
@@ -45,7 +47,8 @@ class Request extends \yii\db\ActiveRecord
         return [
             [['quantity'], 'default', 'value' => 1],
             [['is_external', 'origin', 'details', 'priority_id', 'status_type_id', 'entity_id'], 'required'],
-            [['is_external', 'priority_id', 'status_type_id', 'entity_id', 'request_type_id', 'quantity'], 'integer'],
+            [['is_external', 'priority_id', 'status_type_id', 'entity_id', 'request_type_id'], 'integer'],
+            ['quantity', 'integer', 'min' => 1],
             [['created_at'], 'safe'],
             [['origin'], 'string', 'max' => 30],
             [['details'], 'string', 'max' => 120],
@@ -225,7 +228,7 @@ class Request extends \yii\db\ActiveRecord
 
     /**
      * Devolve o número total de pedidos NOVOS (submetidos nas últimas 24H)
-     * Pedidos que foram submetidos nas últimas 24H.
+     * Apenas pedidos que continuam por analisar.
      */
     public static function getExternalNew()
     {
@@ -233,6 +236,7 @@ class Request extends \yii\db\ActiveRecord
 
         return self::find()
             ->where(['>=', 'created_at', $datetime])
+            ->andWhere(['status_type_id' => StatusType::STATUS_REQUEST_NEW])
             ->andWhere(['is_external' => self::EXTERNAL_REQUEST])
             ->asArray()
             ->all();
@@ -259,6 +263,35 @@ class Request extends \yii\db\ActiveRecord
             ->andWhere(['status_type_id' => StatusType::STATUS_REQUEST_APPROVED])
             ->asArray()
             ->all();
+    }
+
+    /** As aprovações anteriores à migração mantêm a data de criação como referência. */
+    public static function supportTotals(): array
+    {
+        $types = [RequestType::TYPE_BATH => 'baths', RequestType::TYPE_MEAL => 'meals', RequestType::TYPE_BED => 'beds'];
+        $date = 'COALESCE(approved_at, created_at)';
+        $rows = self::find()->select([
+            'request_type_id', 'is_external',
+            'total' => 'SUM(quantity)',
+            'yesterday' => new \yii\db\Expression("SUM(CASE WHEN $date >= :yesterday AND $date < :endYesterday THEN quantity ELSE 0 END)"),
+            'today' => new \yii\db\Expression("SUM(CASE WHEN $date >= :today AND $date < :tomorrow THEN quantity ELSE 0 END)"),
+        ])->where(['status_type_id' => StatusType::STATUS_REQUEST_APPROVED, 'request_type_id' => array_keys($types)])
+            ->addParams([
+                ':yesterday' => date('Y-m-d', strtotime('yesterday')), ':endYesterday' => date('Y-m-d'),
+                ':today' => date('Y-m-d'), ':tomorrow' => date('Y-m-d', strtotime('tomorrow')),
+            ])->groupBy(['request_type_id', 'is_external'])->asArray()->all();
+
+        $empty = array_fill_keys(['yesterday', 'today', 'total'], 0);
+        $totals = array_fill_keys(['internal', 'external', 'overall'], array_fill_keys(array_values($types), $empty));
+        foreach ($rows as $row) {
+            $type = $types[$row['request_type_id']];
+            $scope = $row['is_external'] ? 'external' : 'internal';
+            foreach ($empty as $period => $_) {
+                $totals[$scope][$type][$period] += (int)$row[$period];
+                $totals['overall'][$type][$period] += (int)$row[$period];
+            }
+        }
+        return $totals;
     }
 
     /**
@@ -324,8 +357,8 @@ class Request extends \yii\db\ActiveRecord
         $query = self::find()
             ->where(['request_type_id' => $requestType])
             ->andWhere(['status_type_id' => StatusType::STATUS_REQUEST_APPROVED])
-            ->andWhere(['>=', 'created_at', $comp1->format('Y-m-d H:i:s')])
-            ->andWhere(['<', 'created_at', $comp2->format('Y-m-d H:i:s')]);
+            ->andWhere(['>=', new \yii\db\Expression('COALESCE(approved_at, created_at)'), $comp1->format('Y-m-d H:i:s')])
+            ->andWhere(['<', new \yii\db\Expression('COALESCE(approved_at, created_at)'), $comp2->format('Y-m-d H:i:s')]);
 
         if ($external !== null) {
             switch (strtolower($external)) {
@@ -371,11 +404,20 @@ class Request extends \yii\db\ActiveRecord
 
 
 
-    /**
-     * Este metodo atualiza as tabelas auditLog para ter um histórico automático de mudanças.
-     * No caso, depois de uma ação CR(Create, Update), atualiza isso no auditLog.
-     */
+    public function beforeSave($insert)
+    {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+        if ($insert || $this->isAttributeChanged('status_type_id', false)) {
+            $this->approved_at = (int)$this->status_type_id === StatusType::STATUS_REQUEST_APPROVED
+                ? date('Y-m-d H:i:s') : null;
+        }
+        return true;
+    }
+
     public function afterSave($insert, $changedAttributes) {
+        parent::afterSave($insert, $changedAttributes);
         switch ($insert) {
             case (true):
                 $action = 'CREATE';
@@ -394,6 +436,7 @@ class Request extends \yii\db\ActiveRecord
     }
 
     public function afterDelete() {
+        parent::afterDelete();
         $entityID = $this->entity_id;
         $userID = Yii::$app->user->id;
         $action = 'DELETE';

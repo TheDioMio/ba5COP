@@ -1,12 +1,3 @@
-// URL da action do controller para METAR atual
-const apiURL = "index.php?r=dashboard/meteo";
-
-// URL da action do controller para TAF / previsão 24H
-const tafApiURL = "index.php?r=dashboard/taf";
-
-
-
-
 // ================================
 // FUNÇÕES AUXILIARES GERAIS
 // ================================
@@ -29,6 +20,7 @@ function formatLocalTimePT(isoString) {
     const date = new Date(isoString);
 
     return date.toLocaleTimeString("pt-PT", {
+        timeZone: "Europe/Lisbon",
         hour: "2-digit",
         minute: "2-digit"
     });
@@ -88,6 +80,7 @@ function formatUnixLocalTimePT(unixTime) {
     const date = new Date(unixTime * 1000);
 
     return date.toLocaleTimeString("pt-PT", {
+        timeZone: "Europe/Lisbon",
         hour: "2-digit",
         minute: "2-digit"
     });
@@ -174,21 +167,14 @@ function getMeteoStatus(meteo) {
     const raw = meteo.rawOb || "";
     const fltCat = meteo.fltCat || "";
     const wind = Number(meteo.wspd || 0);
-    const cover = meteo.cover || "";
-
-    // CAVOK + VFR = normal
-    if (cover === "CAVOK" && fltCat === "VFR") {
-        return {
-            label: "NORMAL",
-            className: "is-success"
-        };
-    }
+    const rawGust = raw.match(/G(\d{2,3})KT\b/);
+    const gust = Math.max(Number(meteo.wgst) || 0, Number(rawGust?.[1]) || 0);
 
     // Situações críticas
     if (
         raw.includes("TSRA") ||
         raw.includes("FG") ||
-        raw.includes("G30KT") ||
+        gust >= 30 ||
         fltCat === "IFR" ||
         fltCat === "LIFR"
     ) {
@@ -202,6 +188,7 @@ function getMeteoStatus(meteo) {
     if (
         raw.includes("SHRA") ||
         raw.includes("BR") ||
+        gust >= 20 ||
         wind >= 15 ||
         fltCat === "MVFR"
     ) {
@@ -209,6 +196,10 @@ function getMeteoStatus(meteo) {
             label: "ALERTA",
             className: "is-warning"
         };
+    }
+
+    if (!fltCat && meteo.wspd == null && !raw) {
+        return {label: "SEM DADOS", className: "is-neutral"};
     }
 
     return {
@@ -642,182 +633,127 @@ function buildForecastTimelineHtml(taf) {
 
 
 // ================================
-// AJAX 1 - METAR ATUAL
-// ================================
+// A atualização é coordenada pelo painel. Em caso de falha mantemos a última leitura.
+function renderMetar(meteoBA5) {
+    const windDir = getWindDirection(meteoBA5.wdir);
+    const status = getMeteoStatus(meteoBA5);
 
-$.ajax({
-    method: "GET",
-    url: apiURL,
+    const summary =
+        (meteoBA5.cover || "--") + " · " +
+        (meteoBA5.temp ?? "--") + "°C · " +
+        "Vento " + windDir + " " + (meteoBA5.wspd ?? "--") + " kt";
 
-    success: function (response) {
-        if (!response || !response.data || !response.data[0]) {
-            console.error("Sem dados meteorológicos.");
-            return;
+    // KPI
+    document.getElementById("meteoStatus").innerText = status.label;
+    document.getElementById("meteoStatus").className = "cop-kpi-value " + status.className;
+    document.getElementById("meteoSummary").innerText = summary;
+    document.getElementById("meteoTime").innerText =
+        formatLocalTimePT(meteoBA5.reportTime) + " PT · " +
+        formatZuluTime(meteoBA5.reportTime);
+
+    // Modal - METAR
+    document.getElementById("meteoModalStatus").innerText = status.label;
+    document.getElementById("meteoModalStatus").className = "cop-modal-kpi-value " + status.className;
+
+    document.getElementById("meteoModalFltCat").innerText = meteoBA5.fltCat ?? "--";
+    document.getElementById("meteoModalReportTime").innerHTML =
+        formatOperationalDate(meteoBA5.reportTime) + "<br>" +
+        formatZuluTime(meteoBA5.reportTime) + " · " +
+        formatLocalTimePT(meteoBA5.reportTime) + " PT";
+
+    document.getElementById("meteoModalStation").innerText = meteoBA5.icaoId ?? "--";
+
+    document.getElementById("meteoModalCover").innerText = meteoBA5.cover ?? "--";
+    document.getElementById("meteoModalVisib").innerText = visibilityToKm(meteoBA5.visib);
+    document.getElementById("meteoModalType").innerText = meteoBA5.metarType ?? "--";
+
+    document.getElementById("meteoModalWdir").innerText = windDir;
+    document.getElementById("meteoModalWspd").innerText = (meteoBA5.wspd ?? "--") + " kt";
+    document.getElementById("meteoModalWdirDeg").innerText = (meteoBA5.wdir ?? "--") + "°";
+    document.getElementById("meteoModalWindSummary").innerText =
+        "Vento " + windDir + " a " + (meteoBA5.wspd ?? "--") + " kt";
+
+    document.getElementById("meteoModalTemp").innerText = (meteoBA5.temp ?? "--") + "°C";
+    document.getElementById("meteoModalDewp").innerText = (meteoBA5.dewp ?? "--") + "°C";
+    document.getElementById("meteoModalAltim").innerText = (meteoBA5.altim ?? "--") + " hPa";
+    document.getElementById("meteoModalElev").innerText = (meteoBA5.elev ?? "--") + " m";
+
+    document.getElementById("meteoModalIcao").innerText = meteoBA5.icaoId ?? "--";
+    document.getElementById("meteoModalName").innerText = meteoBA5.name ?? "--";
+    document.getElementById("meteoModalLat").innerText = meteoBA5.lat ?? "--";
+    document.getElementById("meteoModalLon").innerText = meteoBA5.lon ?? "--";
+
+    document.getElementById("meteoModalRawOb").innerText = meteoBA5.rawOb ?? "--";
+}
+
+function renderTaf(taf) {
+    const forecastStatus = getForecastStatus(taf);
+    const forecastSummary = getForecastOperationalSummary(taf);
+
+    // Cabeçalho
+    document.getElementById("meteoForecastStatus").innerText = forecastStatus.label;
+    document.getElementById("meteoForecastStatus").className =
+        "cop-modal-kpi-value " + forecastStatus.className;
+
+    document.getElementById("meteoForecastIssued").innerHTML =
+        formatOperationalDate(taf.issueTime) + "<br>" +
+        formatZuluTime(taf.issueTime) + " · " +
+        formatLocalTimePT(taf.issueTime) + " PT";
+
+    document.getElementById("meteoForecastValidity").innerHTML =
+        formatUnixOperationalDate(taf.validTimeFrom) + " " +
+        formatUnixZuluTime(taf.validTimeFrom) + " → " +
+        formatUnixOperationalDate(taf.validTimeTo) + " " +
+        formatUnixZuluTime(taf.validTimeTo);
+
+    document.getElementById("meteoForecastStation").innerText = taf.icaoId ?? "--";
+
+    // Síntese operacional
+    applyTrendBoxState("meteoForecastBase", "meteoForecastBaseDetail", forecastSummary.base);
+    applyTrendBoxState("meteoForecastRisk", "meteoForecastRiskDetail", forecastSummary.risk);
+    applyTrendBoxState("meteoForecastTrend", "meteoForecastTrendDetail", forecastSummary.trend);
+
+    // Timeline dos blocos
+    document.getElementById("meteoForecastTimeline").innerHTML = buildForecastTimelineHtml(taf);
+
+    // Resumo técnico
+    document.getElementById("meteoForecastWind").innerText = getBaseWind(taf);
+    document.getElementById("meteoForecastMaxGust").innerText = getMaxGust(taf);
+    document.getElementById("meteoForecastMinVisib").innerText = getMinVisibility(taf);
+    document.getElementById("meteoForecastWx").innerText = getCriticalWeather(taf);
+
+    // Localização
+    document.getElementById("meteoForecastIcao").innerText = taf.icaoId ?? "--";
+    document.getElementById("meteoForecastName").innerText = taf.name ?? "--";
+    document.getElementById("meteoForecastLat").innerText = taf.lat ?? "--";
+    document.getElementById("meteoForecastLon").innerText = taf.lon ?? "--";
+
+    // TAF bruto
+    document.getElementById("meteoForecastRaw").innerText = taf.rawTAF ?? "--";
+}
+
+async function refreshWeather(kind, url, signal) {
+    const target = document.getElementById(kind === 'metar' ? 'meteoStatus' : 'meteoForecastStatus');
+    try {
+        const response = await fetch(url, {signal, cache: 'no-store'});
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const item = (await response.json()).data?.[0];
+        if (!item || (kind === 'taf' ? !item.fcsts?.length : getMeteoStatus(item).label === 'SEM DADOS')) {
+            throw new Error('Observação indisponível');
         }
-
-        const meteoBA5 = response.data[0];
-        const windDir = getWindDirection(meteoBA5.wdir);
-        const status = getMeteoStatus(meteoBA5);
-
-        const summary =
-            (meteoBA5.cover || "--") + " · " +
-            (meteoBA5.temp ?? "--") + "°C · " +
-            "Vento " + windDir + " " + (meteoBA5.wspd ?? "--") + " kt";
-
-        // KPI
-        document.getElementById("meteoStatus").innerText = status.label;
-        document.getElementById("meteoStatus").className = "cop-kpi-value " + status.className;
-        document.getElementById("meteoSummary").innerText = summary;
-        document.getElementById("meteoTime").innerText =
-            formatLocalTimePT(meteoBA5.reportTime) + " PT · " +
-            formatZuluTime(meteoBA5.reportTime);
-
-        // Modal - METAR
-        document.getElementById("meteoModalStatus").innerText = status.label;
-        document.getElementById("meteoModalStatus").className = "cop-modal-kpi-value " + status.className;
-
-        document.getElementById("meteoModalFltCat").innerText = meteoBA5.fltCat ?? "--";
-        document.getElementById("meteoModalReportTime").innerHTML =
-            formatOperationalDate(meteoBA5.reportTime) + "<br>" +
-            formatZuluTime(meteoBA5.reportTime) + " · " +
-            formatLocalTimePT(meteoBA5.reportTime) + " PT";
-
-        document.getElementById("meteoModalStation").innerText = meteoBA5.icaoId ?? "--";
-
-        document.getElementById("meteoModalCover").innerText = meteoBA5.cover ?? "--";
-        document.getElementById("meteoModalVisib").innerText = visibilityToKm(meteoBA5.visib);
-        document.getElementById("meteoModalType").innerText = meteoBA5.metarType ?? "--";
-
-        document.getElementById("meteoModalWdir").innerText = windDir;
-        document.getElementById("meteoModalWspd").innerText = (meteoBA5.wspd ?? "--") + " kt";
-        document.getElementById("meteoModalWdirDeg").innerText = (meteoBA5.wdir ?? "--") + "°";
-        document.getElementById("meteoModalWindSummary").innerText =
-            "Vento " + windDir + " a " + (meteoBA5.wspd ?? "--") + " kt";
-
-        document.getElementById("meteoModalTemp").innerText = (meteoBA5.temp ?? "--") + "°C";
-        document.getElementById("meteoModalDewp").innerText = (meteoBA5.dewp ?? "--") + "°C";
-        document.getElementById("meteoModalAltim").innerText = (meteoBA5.altim ?? "--") + " hPa";
-        document.getElementById("meteoModalElev").innerText = (meteoBA5.elev ?? "--") + " m";
-
-        document.getElementById("meteoModalIcao").innerText = meteoBA5.icaoId ?? "--";
-        document.getElementById("meteoModalName").innerText = meteoBA5.name ?? "--";
-        document.getElementById("meteoModalLat").innerText = meteoBA5.lat ?? "--";
-        document.getElementById("meteoModalLon").innerText = meteoBA5.lon ?? "--";
-
-        document.getElementById("meteoModalRawOb").innerText = meteoBA5.rawOb ?? "--";
-    },
-
-    error: function (error) {
-        console.error("ERRO-API: Erro ao pedir os dados METAR:", error);
-
-        document.getElementById("meteoStatus").innerText = "ERRO";
-        document.getElementById("meteoStatus").className = "cop-kpi-value is-danger";
-        document.getElementById("meteoSummary").innerText = "sem dados meteorológicos";
-        document.getElementById("meteoTime").innerText = "--:--";
-    }
-});
-
-
-// ================================
-// AJAX 2 - TAF / PREVISÃO 24H
-// ================================
-$.ajax({
-    method: "GET",
-    url: tafApiURL,
-
-    success: function (response) {
-        if (!response || !response.data || !response.data[0]) {
-            console.error("Sem dados TAF.");
-            return;
+        if (kind === 'metar') renderMetar(item);
+        else renderTaf(item);
+        target.dataset.updated = '1';
+        target.title = '';
+        return true;
+    } catch (error) {
+        target.title = 'Não foi possível atualizar a meteorologia';
+        if (!target.dataset.updated) {
+            target.textContent = 'SEM DADOS';
+            target.classList.remove('is-success', 'is-warning', 'is-danger');
+            target.classList.add('is-neutral');
+            if (kind === 'metar') document.getElementById('meteoSummary').textContent = 'Observação indisponível';
         }
-
-        const taf = response.data[0];
-        const forecastStatus = getForecastStatus(taf);
-        const forecastSummary = getForecastOperationalSummary(taf);
-
-        // Cabeçalho
-        document.getElementById("meteoForecastStatus").innerText = forecastStatus.label;
-        document.getElementById("meteoForecastStatus").className =
-            "cop-modal-kpi-value " + forecastStatus.className;
-
-        document.getElementById("meteoForecastIssued").innerHTML =
-            formatOperationalDate(taf.issueTime) + "<br>" +
-            formatZuluTime(taf.issueTime) + " · " +
-            formatLocalTimePT(taf.issueTime) + " PT";
-
-        document.getElementById("meteoForecastValidity").innerHTML =
-            formatUnixOperationalDate(taf.validTimeFrom) + " " +
-            formatUnixZuluTime(taf.validTimeFrom) + " → " +
-            formatUnixOperationalDate(taf.validTimeTo) + " " +
-            formatUnixZuluTime(taf.validTimeTo);
-
-        document.getElementById("meteoForecastStation").innerText = taf.icaoId ?? "--";
-
-        // Síntese operacional
-        applyTrendBoxState("meteoForecastBase", "meteoForecastBaseDetail", forecastSummary.base);
-        applyTrendBoxState("meteoForecastRisk", "meteoForecastRiskDetail", forecastSummary.risk);
-        applyTrendBoxState("meteoForecastTrend", "meteoForecastTrendDetail", forecastSummary.trend);
-
-        // Timeline dos blocos
-        document.getElementById("meteoForecastTimeline").innerHTML = buildForecastTimelineHtml(taf);
-
-        // Resumo técnico
-        document.getElementById("meteoForecastWind").innerText = getBaseWind(taf);
-        document.getElementById("meteoForecastMaxGust").innerText = getMaxGust(taf);
-        document.getElementById("meteoForecastMinVisib").innerText = getMinVisibility(taf);
-        document.getElementById("meteoForecastWx").innerText = getCriticalWeather(taf);
-
-        // Localização
-        document.getElementById("meteoForecastIcao").innerText = taf.icaoId ?? "--";
-        document.getElementById("meteoForecastName").innerText = taf.name ?? "--";
-        document.getElementById("meteoForecastLat").innerText = taf.lat ?? "--";
-        document.getElementById("meteoForecastLon").innerText = taf.lon ?? "--";
-
-        // TAF bruto
-        document.getElementById("meteoForecastRaw").innerText = taf.rawTAF ?? "--";
-    },
-
-    error: function (error) {
-        console.error("ERRO-API: Erro ao pedir os dados TAF:", error);
-
-        document.getElementById("meteoForecastStatus").innerText = "ERRO";
-        document.getElementById("meteoForecastStatus").className = "cop-modal-kpi-value is-danger";
-
-        document.getElementById("meteoForecastIssued").innerText = "--";
-        document.getElementById("meteoForecastValidity").innerText = "--";
-        document.getElementById("meteoForecastStation").innerText = "--";
-
-        applyTrendBoxState("meteoForecastBase", "meteoForecastBaseDetail", {
-            label: "--",
-            detail: "--",
-            className: "is-warning"
-        });
-
-        applyTrendBoxState("meteoForecastRisk", "meteoForecastRiskDetail", {
-            label: "--",
-            detail: "--",
-            className: "is-warning"
-        });
-
-        applyTrendBoxState("meteoForecastTrend", "meteoForecastTrendDetail", {
-            label: "--",
-            detail: "--",
-            className: "is-warning"
-        });
-
-        document.getElementById("meteoForecastTimeline").innerHTML =
-            "<div class='cop-empty-state'>Sem previsão disponível.</div>";
-
-        document.getElementById("meteoForecastWind").innerText = "--";
-        document.getElementById("meteoForecastMaxGust").innerText = "--";
-        document.getElementById("meteoForecastMinVisib").innerText = "--";
-        document.getElementById("meteoForecastWx").innerText = "--";
-
-        document.getElementById("meteoForecastIcao").innerText = "--";
-        document.getElementById("meteoForecastName").innerText = "--";
-        document.getElementById("meteoForecastLat").innerText = "--";
-        document.getElementById("meteoForecastLon").innerText = "--";
-
-        document.getElementById("meteoForecastRaw").innerText = "--";
+        return false;
     }
-});
+}

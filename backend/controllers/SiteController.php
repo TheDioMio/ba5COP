@@ -230,6 +230,7 @@ class SiteController extends Controller
                 $db->createCommand()->delete($table)->execute();
             }
 
+            \common\models\DashboardTrend::restart();
             $transaction->commit();
 
             return [

@@ -6,7 +6,7 @@ use yii\web\AssetBundle;
 
 class DashboardAsset extends AssetBundle
 {
-    public $basePath = '@webroot';
+    public $basePath = '@frontend/web';
     public $baseUrl = '@web';
 
     public function init()

@@ -74,8 +74,8 @@ $mainClass = $isDashboard ? 'frontend-main dashboard-layout' : 'frontend-main';
 
         if ($isDashboard) {
             echo Html::tag('time', 'Painel · ' . date('d/m/Y H:i'), [
-                'class' => 'cop-data-time d-none d-lg-inline', 'datetime' => date(DATE_ATOM),
-                'title' => 'Dados carregados ao abrir o painel (hora de Lisboa)',
+                'class' => 'cop-data-time d-none d-lg-inline', 'data-sync-time' => '', 'datetime' => date(DATE_ATOM),
+                'title' => 'Última atualização do painel (hora de Lisboa)',
             ]);
         }
         /* Switch Dark / Light Mode - apenas no dashboard */

@@ -168,7 +168,12 @@ class UserController extends Controller
             return $this->redirect(['index']);
         }
 
-        $model->delete();
+        User::getDb()->transaction(function () use ($model) {
+            Yii::$app->authManager->revokeAll($model->id);
+            if ($model->delete() !== 1) {
+                throw new \RuntimeException('Não foi possível eliminar a conta.');
+            }
+        });
 
         Yii::$app->session->setFlash('success', 'Utilizador eliminado com sucesso.');
 

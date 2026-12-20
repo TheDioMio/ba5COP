@@ -51,6 +51,7 @@ class RequestController extends Controller
                     'actions' => [
                         'delete' => ['POST'],
                         'accept-request' => ['POST'],
+                        'start-review' => ['POST'],
                         'deny-request' => ['POST'],
                     ],
                 ],
@@ -131,11 +132,6 @@ class RequestController extends Controller
 
     public function actionView($id) {
         $model = $this->findModel($id);
-
-        if ((int)$model->status_type_id === StatusType::STATUS_REQUEST_NEW) {
-            $model->status_type_id = StatusType::STATUS_REQUEST_IN_PROGRESS;
-            $model->save(false, ['status_type_id']);
-        }
 
         return $this->render('view', [
             'model' => $model,
@@ -245,31 +241,32 @@ class RequestController extends Controller
             ->scalar();
     }
 
+    public function actionStartReview($id)
+    {
+        return $this->changeStatus($id, StatusType::STATUS_REQUEST_IN_PROGRESS);
+    }
+
     public function actionAcceptRequest($id)
     {
-        $model = $this->findModel($id);
-
-        $aprovadoId = $this->getRequestStatusId('APROVADO');
-
-        if ($aprovadoId !== null) {
-            $model->status_type_id = $aprovadoId;
-            $model->save(false, ['status_type_id']);
-        }
-
-        return $this->redirect(['view', 'id' => $model->id]);
+        return $this->changeStatus($id, StatusType::STATUS_REQUEST_APPROVED);
     }
 
     public function actionDenyRequest($id)
     {
+        return $this->changeStatus($id, StatusType::STATUS_REQUEST_REJECTED);
+    }
+
+    private function changeStatus($id, int $status)
+    {
         $model = $this->findModel($id);
-
-        $rejeitadoId = $this->getRequestStatusId('REJEITADO');
-
-        if ($rejeitadoId !== null) {
-            $model->status_type_id = $rejeitadoId;
-            $model->save(false, ['status_type_id']);
+        $current = (int)$model->status_type_id;
+        if ($current === StatusType::STATUS_REQUEST_NEW ||
+            ($current === StatusType::STATUS_REQUEST_IN_PROGRESS && $status !== $current)) {
+            $model->status_type_id = $status;
+            if (!$model->save(false, ['status_type_id', 'approved_at'])) {
+                Yii::$app->session->setFlash('warning', 'O pedido mudou. Verifique o estado atual.');
+            }
         }
-
         return $this->redirect(['view', 'id' => $model->id]);
     }
 }

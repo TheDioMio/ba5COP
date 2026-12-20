@@ -27,7 +27,9 @@ use yii\helpers\ArrayHelper;
  * @property StatusType $statusType
  * @property Task[] $tasks
  */
-class Incident extends \yii\db\ActiveRecord {
+class Incident extends DashboardRecord
+{
+
 
 
     /**
@@ -38,16 +40,9 @@ class Incident extends \yii\db\ActiveRecord {
         return 'incident';
     }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function attributes()
-    {
-        return array_merge(parent::attributes(), [
-            'tasks_count',
-            'open_tasks_count',
-        ]);
-    }
+    // Colunas calculadas pela listagem, nunca gravadas na tabela incident.
+    public $tasks_count;
+    public $open_tasks_count;
 
     /**
      * {@inheritdoc}
@@ -163,8 +158,12 @@ class Incident extends \yii\db\ActiveRecord {
      * Lista de incidentes para dropdown
      * [id => title]
      */
-    public static function dropDown(): array {
-        $rows = self::find()
+    public static function dropDown(bool $activeOnly = false): array {
+        $query = self::find();
+        if ($activeOnly) {
+            $query->andWhere(['!=', 'status_type_id', StatusType::STATUS_INCIDENT_RESOLVED]);
+        }
+        $rows = $query
             ->select(['id', 'title'])
             ->orderBy(['title' => SORT_ASC])
             ->asArray()
@@ -247,27 +246,37 @@ class Incident extends \yii\db\ActiveRecord {
             ->with('location');
     }
 
-    /**
-     * Devolve array com os incidentes que têm de ser completos até hoje.
-     *
-     */
-    public static function getToBeCompletedToday() {
-        $comp1 = (new DateTime('today'))->format('Y-m-d H:i:s');
-        $comp2 = (new DateTime('tomorrow'))->format('Y-m-d H:i:s');
-           return Incident::find()
-               ->where(['>=', 'mitigate_by', $comp1])
-               ->andWhere(['<', 'mitigate_by', $comp2])
-               ->andWhere(['!=', 'status_type_id', StatusType::STATUS_INCIDENT_RESOLVED])
-               ->all();
+    /** Cinco riscos de hoje, por prioridade, prazo e identificador. */
+    public static function getToBeCompletedToday()
+    {
+        return self::find()
+            ->where(['>=', 'mitigate_by', (new DateTime('today'))->format('Y-m-d H:i:s')])
+            ->andWhere(['<', 'mitigate_by', (new DateTime('tomorrow'))->format('Y-m-d H:i:s')])
+            ->andWhere(['!=', 'status_type_id', StatusType::STATUS_INCIDENT_RESOLVED])
+            ->orderBy(['priority_id' => SORT_ASC, 'mitigate_by' => SORT_ASC, 'id' => SORT_ASC])
+            ->limit(5)
+            ->with(['tasks.assignedTo', 'statusType'])
+            ->all();
     }
 
+    public function beforeSave($insert)
+    {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+        if (!$insert && (int)$this->status_type_id === StatusType::STATUS_INCIDENT_RESOLVED
+            && $this->getTasks()->andWhere(['!=', 'status_type_id', StatusType::STATUS_TASK_DONE])->exists()) {
+            $this->addError('status_type_id', 'Não é possível terminar o incidente com tarefas abertas.');
+            return false;
+        }
+        return true;
+    }
 
-
-    /**
-     * Este metodo atualiza as tabelas auditLog para ter um histórico automático de mudanças.
-     * No caso, depois de uma ação CR(Create, Update), atualiza isso no auditLog.
-     */
     public function afterSave($insert, $changedAttributes) {
+        if (!$insert && array_key_exists('location_id', $changedAttributes)) {
+            Task::updateAll(['location_id' => $this->location_id], ['incident_id' => $this->id]);
+        }
+        parent::afterSave($insert, $changedAttributes);
         switch ($insert) {
             case (true):
                 $action = 'CREATE';
@@ -286,6 +295,7 @@ class Incident extends \yii\db\ActiveRecord {
     }
 
     public function afterDelete() {
+        parent::afterDelete();
         $entityID = $this->entity_id;
         $userID = Yii::$app->user->id;
         $action = 'DELETE';

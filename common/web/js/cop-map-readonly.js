@@ -617,43 +617,28 @@ window.initCopMapReadOnly = function (opts) {
         applyFilters();
     }
 
-    function loadFeatures() {
-        if (opts.featureCollection && Array.isArray(opts.featureCollection.features)) {
-            renderFeatures(opts.featureCollection);
-            setLastUpdateSuccess();
-            return;
-        }
-
-        if (opts.locationsIndexUrl) {
-            fetch(opts.locationsIndexUrl, {
-                method: 'GET',
-                headers: {
-                    'Accept': 'application/json'
-                }
-            })
-                .then(function (response) {
-                    if (!response.ok) {
-                        throw new Error('HTTP ' + response.status);
-                    }
-
-                    return response.json();
-                })
-                .then(function (data) {
-                    renderFeatures(data);
-                    setLastUpdateSuccess();
-                })
-                .catch(function (error) {
-                    console.error('Erro ao carregar itens do mapa:', error);
-                    setLastUpdateError();
+    async function loadFeatures(signal) {
+        try {
+            let data = opts.featureCollection;
+            if (!data && opts.locationsIndexUrl) {
+                const response = await fetch(opts.locationsIndexUrl, {
+                    signal, cache: 'no-store', headers: {Accept: 'application/json'}
                 });
-
-            return;
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                data = await response.json();
+            }
+            if (!Array.isArray(data?.features)) throw new Error('Mapa sem dados válidos');
+            renderFeatures(data);
+            setLastUpdateSuccess();
+            return true;
+        } catch (error) {
+            console.error('Erro ao carregar itens do mapa:', error);
+            setLastUpdateError();
+            return false;
         }
-
-        console.warn('initCopMapReadOnly: nem featureCollection nem locationsIndexUrl foram fornecidos');
     }
 
-    loadFeatures();
+    if (!opts.deferLoad) loadFeatures();
 
     if (refreshInterval > 0 && opts.locationsIndexUrl) {
         refreshTimer = setInterval(loadFeatures, refreshInterval);

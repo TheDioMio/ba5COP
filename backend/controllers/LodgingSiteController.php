@@ -172,10 +172,10 @@ class LodgingSiteController extends Controller
      */
     public function actionDelete($id)
     {
-        if ($this->findModel($id)->delete() === 1) {
+        if ($this->deleteSite($id)) {
             Yii::$app->session->setFlash('success', 'Registo eliminado.');
         } else {
-            Yii::$app->session->setFlash('warning', 'O registo não foi eliminado.');
+            Yii::$app->session->setFlash('warning', 'Não é possível eliminar um alojamento com estadias associadas.');
         }
 
         return $this->redirect(['index']);
@@ -208,20 +208,20 @@ class LodgingSiteController extends Controller
 
         $geomJson = json_encode($geometry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
-        Yii::$app->db->createCommand()->insert('lodging_site', [
-            'name' => $name,
-            'capacity_total' => $capacityTotal,
-            'capacity_available' => $capacityAvailable,
-            'notes' => $notes,
-            'geometry' => $geomJson,
-        ])->execute();
+        $site = new LodgingSite([
+            'name' => $name, 'capacity_total' => $capacityTotal, 'capacity_available' => $capacityAvailable,
+            'notes' => $notes, 'geometry' => $geomJson,
+        ]);
+        return $this->saveMapSite($site);
+    }
 
-        $id = (int)Yii::$app->db->getLastInsertID();
-
-        return [
-            'ok' => true,
-            'id' => $id,
-        ];
+    private function saveMapSite(LodgingSite $site): array
+    {
+        if (!$site->save()) {
+            Yii::$app->response->statusCode = 422;
+            return ['ok' => false, 'message' => implode(' ', $site->getFirstErrors())];
+        }
+        return ['ok' => true, 'id' => $site->id];
     }
 
     /**
@@ -265,13 +265,26 @@ class LodgingSiteController extends Controller
             );
         }
 
-        if (!empty($update)) {
-            Yii::$app->db->createCommand()
-                ->update('lodging_site', $update, ['id' => (int)$id])
-                ->execute();
-        }
+        $site = $this->findModel($id);
+        $site->setAttributes($update);
+        return $this->saveMapSite($site);
+    }
 
-        return ['ok' => true];
+    private function deleteSite($id): bool
+    {
+        $site = $this->findModel($id);
+        if ($site->getLodgingEntries()->exists()) {
+            return false;
+        }
+        try {
+            return $site->delete() === 1;
+        } catch (\yii\db\IntegrityException $error) {
+            // Uma entrada pode ter sido registada entre a verificação e a eliminação.
+            if ($site->getLodgingEntries()->exists()) {
+                return false;
+            }
+            throw $error;
+        }
     }
 
     /**
@@ -284,10 +297,10 @@ class LodgingSiteController extends Controller
     {
         Yii::$app->response->format = Response::FORMAT_JSON;
 
-        Yii::$app->db->createCommand()
-            ->delete('lodging_site', ['id' => (int)$id])
-            ->execute();
-
+        if (!$this->deleteSite($id)) {
+            Yii::$app->response->statusCode = 409;
+            return ['ok' => false, 'message' => 'Não é possível eliminar um alojamento com estadias associadas.'];
+        }
         return ['ok' => true];
     }
 

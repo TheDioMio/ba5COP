@@ -3,13 +3,15 @@
 namespace common\assets;
 
 use yii\web\AssetBundle;
-use yii\web\View;
 
 class MeteoAsset extends AssetBundle
 {
     public $sourcePath = '@common/web';
 
-    public $js = [
-        'js/script-meteo.js',
-    ];
+    public function init()
+    {
+        parent::init();
+        [$file, $url] = \Yii::$app->assetManager->publish('@common/web/js/script-meteo.js');
+        $this->js = [$url . '?v=' . filemtime($file)];
+    }
 }

@@ -227,7 +227,7 @@ class Location extends \yii\db\ActiveRecord
         $green = self::getPerimeterTotalByStatus('GREEN');
 
         if ($total === 0) {
-            return 0;
+            return null;
         }
 
         return (int)round(($green / $total) * 100);

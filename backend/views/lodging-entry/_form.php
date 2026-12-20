@@ -39,7 +39,7 @@ use yii\widgets\ActiveForm;
 
     <fieldset class="cop-fields">
         <legend>Entrada e observações</legend>
-        <?= $form->field($model, 'checkin_at')->input('date')->label('Data de entrada') ?>
+        <?= $form->field($model, 'checkin_at')->input('date', ['max' => date('Y-m-d')])->label('Data de entrada') ?>
 
         <?= $form->field($model, 'notes')->textInput(['maxlength' => true])->label('Observações') ?>
     </fieldset>

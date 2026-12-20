@@ -36,7 +36,7 @@ class DecisionLog extends \yii\db\ActiveRecord
         return [
             [['reason', 'impact'], 'default', 'value' => null],
             [['decided_at'], 'safe'],
-            [['decided_by', 'entity_id'], 'required'],
+            [['decided_by', 'entity_id', 'status_type_id'], 'required'],
             [['decided_by', 'entity_id'], 'integer'],
             [['status_type_id'], 'exist', 'skipOnError' => true, 'targetClass' => StatusType::class, 'targetAttribute' => ['status_type_id' => 'id']],
             [['reason', 'impact'], 'string', 'max' => 50],

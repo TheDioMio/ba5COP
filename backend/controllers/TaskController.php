@@ -94,7 +94,7 @@ class TaskController extends Controller
     public function actionCreate($incident_id = null) {
         $model = new Task();
         $locationsArray = Location::dropDown();
-        $incidentsArray = Incident::dropDown();
+        $incidentsArray = Incident::dropDown(true);
         $prioritiesArray = Priority::dropDown();
         $statusArray = StatusType::getStatusDropdown(Entity::TASK_ID);
         $usersArray = User::dropDown();
@@ -146,7 +146,7 @@ class TaskController extends Controller
     public function actionUpdate($id) {
         $model = $this->findModel($id);
         $locationsArray = Location::dropDown();
-        $incidentsArray = Incident::dropDown();
+        $incidentsArray = Incident::dropDown(true);
         $prioritiesArray = Priority::dropDown();
         $statusArray = StatusType::getStatusDropdown(Entity::TASK_ID);
         $usersArray = User::dropDown();
@@ -217,7 +217,9 @@ class TaskController extends Controller
                 return $this->redirect(Yii::$app->request->referrer ?: ['incident/index']);
         }
 
-        $model->save(false);
+        if (!$model->save(false)) {
+            Yii::$app->session->setFlash('warning', $model->getFirstError('incident_id') ?: 'Não foi possível atualizar a tarefa.');
+        }
 
         return $this->redirect(Yii::$app->request->referrer ?: ['incident/index']);
     }
