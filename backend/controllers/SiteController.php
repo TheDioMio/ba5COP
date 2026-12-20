@@ -49,6 +49,7 @@ class SiteController extends Controller
                     [
                         'allow' => true,
                         'roles' => ['login.backend'],
+                        'actions' => ['index', 'logout', 'error-page'],
                     ],
                 ],
             ],
@@ -185,8 +186,6 @@ class SiteController extends Controller
         $allowedTypes = [
             'action-unavailable',
             'delete-error',
-            'not-found',
-            'maintenance',
         ];
 
         if (!in_array($type, $allowedTypes)) {
@@ -221,20 +220,15 @@ class SiteController extends Controller
                 'task',
                 'request',
                 'incident',
-                'lodging_site',
                 'lodging_entry',
+                'lodging_site',
                 'location',
                 'entity',
             ];
 
-            $db->createCommand('SET FOREIGN_KEY_CHECKS=0')->execute();
-
             foreach ($tablesToClean as $table) {
                 $db->createCommand()->delete($table)->execute();
-                $db->createCommand("ALTER TABLE `$table` AUTO_INCREMENT = 1")->execute();
             }
-
-            $db->createCommand('SET FOREIGN_KEY_CHECKS=1')->execute();
 
             $transaction->commit();
 
@@ -244,7 +238,6 @@ class SiteController extends Controller
             ];
 
         } catch (\Throwable $e) {
-            $db->createCommand('SET FOREIGN_KEY_CHECKS=1')->execute();
             $transaction->rollBack();
 
             throw $e;

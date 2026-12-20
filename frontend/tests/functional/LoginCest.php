@@ -58,9 +58,17 @@ class LoginCest
 
     public function checkValidLogin(FunctionalTester $I)
     {
-        $I->submitForm('#login-form', $this->formParams('erau', 'password_0'));
-        $I->see('Logout (erau)', 'form button[type=submit]');
-        $I->dontSeeLink('Login');
+        $auth = \Yii::$app->authManager;
+        $permission = $auth->createPermission('login.frontend');
+        $auth->add($permission);
+        $user = \common\models\User::findByUsername('erau');
+        $auth->assign($permission, $user->id);
+        $I->submitForm('#login-form', [
+            'LoginForm[username]' => 'erau',
+            'LoginForm[password]' => 'password_0',
+        ]);
+        $I->seeElement('button.btn-ba5-logout');
+        $I->dontSeeElement('#login-form');
         $I->dontSeeLink('Signup');
     }
 }

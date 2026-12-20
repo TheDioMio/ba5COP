@@ -1,7 +1,8 @@
 <?php
 
-namespace app\controllers;
+namespace backend\controllers;
 
+use Yii;
 use common\models\Unit;
 use app\models\UnitSearch;
 use yii\filters\AccessControl;
@@ -40,7 +41,7 @@ class UnitController extends Controller
                         ],
                         [
                             'allow' => true,
-                            'roles' => ['@'],
+                            'roles' => ['sensibleEntity.manage'],
                         ],
                     ],
                 ],

@@ -33,12 +33,24 @@ class LoginCest
     public function loginUser(FunctionalTester $I)
     {
         $I->amOnRoute('/site/login');
-        $I->fillField('Username', 'erau');
-        $I->fillField('Password', 'password_0');
-        $I->click('login-button');
-
-        $I->see('Logout (erau)', 'form button[type=submit]');
-        $I->dontSeeLink('Login');
+        $auth = \Yii::$app->authManager;
+        $permission = $auth->createPermission('login.backend');
+        $auth->add($permission);
+        $user = \common\models\User::findByUsername('erau');
+        $auth->assign($permission, $user->id);
+        $I->submitForm('#login-form', [
+            'LoginForm[username]' => 'erau',
+            'LoginForm[password]' => 'password_0',
+        ]);
+        $I->seeElement('a.sidebar-logout-btn');
+        $I->dontSeeElement('#login-form');
         $I->dontSeeLink('Signup');
+
+        // Verifica apenas os filtros, sem invocar operações de limpeza.
+        foreach (['site/clean-database', 'location/clean-map', 'location/map-create'] as $route) {
+            [$controller, $id] = \Yii::$app->createController($route);
+            $access = $controller->getBehavior('access');
+            \PHPUnit\Framework\Assert::assertFalse($access->beforeAction($controller->createAction($id)));
+        }
     }
 }

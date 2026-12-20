@@ -76,131 +76,35 @@ A aplicação inclui KPIs para acompanhamento de áreas essenciais, tais como:
 - tarefas WO críticas;
 - meteorologia operacional.
 
-### Gestão de dados por ficheiros JSON
+### Gestão de dados
 
-Os dados do dashboard são armazenados em ficheiros JSON, permitindo uma estrutura simples, leve e fácil de atualizar. Entre os principais ficheiros de dados encontram-se:
+O painel de gestão grava os registos em MySQL. O mapa recebe as localizações e os alojamentos em GeoJSON. As permissões de cada conta determinam que operações estão disponíveis.
 
-```text
-data/
-├── kpis.json
-├── habitabilidade.json
-├── mapa.json
-├── wo_tracker.json
-├── decisoes.json
-├── riscos.json
-├── apoio_dado.json
-├── equipamentos_nav.json
-└── kpi_detalhes.json
+## Como executar em desenvolvimento
+
+A aplicação usa Yii 2, PHP 8.2, MySQL 8 e bibliotecas JavaScript locais. A partir da raiz do projeto, com Composer e Node.js instalados, execute
+
+```sh
+composer install
+npm ci --ignore-scripts
+php init --env=Development --overwrite=n
 ```
 
-### Editor de dados
+1. Crie duas bases MySQL independentes. Importe `0_BD/ba5cop_11MAY.sql` numa base de desenvolvimento vazia. Para os testes, copie apenas a estrutura das tabelas para a segunda base.
+2. Configure a ligação de desenvolvimento em `common/config/main-local.php` e a de testes em `common/config/test-local.php`. Confirme que os nomes são diferentes antes de executar os testes, que alteram dados.
+3. Execute `php yii migrate/new` e verifique se há migrações pendentes.
+4. Inicie os servidores em terminais separados. A variável `COP_FRONTEND_URL` define o destino de «Abrir COP» no painel de gestão.
 
-Além do dashboard, o projeto inclui uma página de edição que permite atualizar a informação apresentada. Quando utilizado em ambiente com servidor local, o editor grava alterações através de uma pequena API em PHP e cria cópias de segurança dos ficheiros alterados.
-
----
-
-## Tecnologias utilizadas
-
-| Tecnologia | Utilização |
-|---|---|
-| **HTML5** | Estrutura das páginas da aplicação |
-| **CSS3** | Estilização visual do dashboard e do editor |
-| **JavaScript** | Lógica de carregamento, atualização e interação da interface |
-| **Leaflet.js** | Visualização do mapa interativo sobre a planta da BA5 |
-| **JSON** | Armazenamento e organização dos dados operacionais |
-| **PHP** | API simples para leitura e escrita dos ficheiros de dados |
-| **WAMP** | Ambiente local recomendado para execução com gravação de dados |
-
----
-
-## Estrutura do projeto
-
-```text
-cob/
-├── api/
-│   ├── read.php
-│   └── write.php
-│
-├── data/
-│   ├── _backup/
-│   ├── apoio_dado.json
-│   ├── decisoes.json
-│   ├── equipamentos_nav.json
-│   ├── habitabilidade.json
-│   ├── kpis.json
-│   ├── kpi_detalhes.json
-│   ├── mapa.json
-│   ├── riscos.json
-│   └── wo_tracker.json
-│
-├── leaflet/
-│   ├── images/
-│   ├── leaflet.css
-│   └── leaflet.js
-│
-├── briefing.html
-├── editor.html
-├── index.html
-├── planta_ba5.jpeg
-├── Manual_Implementacao_COP_BA5.pdf
-├── Manual_Operacao_COP_BA5.pdf
-├── README_FILEMODE.txt
-└── README_WAMP.txt
+```sh
+php -S 127.0.0.1:20080 -t frontend/web
+COP_FRONTEND_URL=http://127.0.0.1:20080/ php -S 127.0.0.1:21080 -t backend/web
 ```
 
----
-
-## Como executar
-
-### Opção recomendada: WAMP
-
-1. Copiar a pasta do projeto para a pasta `www` do WAMP:
-
-```text
-C:\wamp64\www\cop_ba5\
-```
-
-2. Confirmar que o Apache e o PHP estão ativos.
-
-3. Abrir no navegador:
-
-```text
-http://localhost/cop_ba5/index.html
-```
-
-4. Para aceder ao editor:
-
-```text
-http://localhost/cop_ba5/editor.html
-```
-
-### Opção alternativa: modo local
-
-Também é possível abrir o projeto em modo local, embora com limitações impostas pelo navegador. Neste modo, os dados JSON podem ter de ser carregados manualmente através da interface.
-
----
-
-## Atualização da informação
-
-O dashboard foi pensado para funcionar com informação atualizada de forma frequente. A aplicação permite atualizar automaticamente os dados em ambiente local com servidor, lendo os ficheiros JSON presentes na pasta `data/`.
-
-Quando são feitas alterações através do editor, os ficheiros são gravados pela API PHP e são criadas cópias de segurança na pasta:
-
-```text
-data/_backup/
-```
-
----
+Use `vendor/bin/codecept run` para correr os testes. O painel requer uma conta com as permissões adequadas. Os relatórios METAR e TAF dependem de acesso HTTPS a `aviationweather.gov`.
 
 ## Segurança e limitações
 
-Esta aplicação foi desenvolvida para utilização em contexto interno/local. A API PHP utiliza uma lista de ficheiros permitidos para evitar escrita indevida noutros ficheiros, mas o projeto não deve ser exposto diretamente à Internet sem medidas adicionais de autenticação, controlo de acessos e validação.
-
----
-
-## Estado do projeto
-
-O projeto encontra-se numa versão funcional de protótipo/demonstração, com dashboard, editor, dados operacionais em JSON, mapa interativo e documentação de apoio.
+Use o modo de desenvolvimento apenas num ambiente isolado. O mapa da página inicial e o respetivo GeoJSON estão acessíveis a visitantes. Restrinja o acesso à rede autorizada e reveja os dados antes de disponibilizar a aplicação. Faça uma cópia de segurança antes de executar operações de limpeza.
 
 ---
 

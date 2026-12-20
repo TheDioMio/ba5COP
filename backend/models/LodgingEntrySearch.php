@@ -17,7 +17,7 @@ class LodgingEntrySearch extends LodgingEntry
     public function rules()
     {
         return [
-            [['id', 'lodging_site_id', 'branch_id', 'people_count'], 'integer'],
+            [['id', 'lodging_site_id', 'unit_id', 'people_count'], 'integer'],
             [['checkin_at', 'checkout_at', 'notes'], 'safe'],
         ];
     }
@@ -61,7 +61,7 @@ class LodgingEntrySearch extends LodgingEntry
         $query->andFilterWhere([
             'id' => $this->id,
             'lodging_site_id' => $this->lodging_site_id,
-            'branch_id' => $this->branch_id,
+            'unit_id' => $this->unit_id,
             'people_count' => $this->people_count,
             'checkin_at' => $this->checkin_at,
             'checkout_at' => $this->checkout_at,

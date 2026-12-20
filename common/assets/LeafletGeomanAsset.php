@@ -6,12 +6,14 @@ use yii\web\View;
 
 class LeafletGeomanAsset extends AssetBundle
 {
+    public $sourcePath = '@common/../node_modules/@geoman-io/leaflet-geoman-free/dist';
+
     public $css = [
-        'https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.css',
+        'leaflet-geoman.css',
     ];
 
     public $js = [
-        'https://unpkg.com/@geoman-io/leaflet-geoman-free@latest/dist/leaflet-geoman.js',
+        'leaflet-geoman.js',
     ];
 
     public $depends = [

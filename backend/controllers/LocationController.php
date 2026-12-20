@@ -42,6 +42,7 @@ class LocationController extends Controller
                     'rules' => [
                         [
                             'allow' => true,
+                            'actions' => ['index', 'view', 'map-index'],
                             'roles' => ['login.backend'],
                         ],
                         [
@@ -51,7 +52,7 @@ class LocationController extends Controller
                         ],
                         [
                             'allow' => true,
-                            'actions' => ['map-create', 'map-update', 'map-delete'],
+                            'actions' => ['map-create', 'map-update', 'map-delete', 'delete'],
                             'roles' => ['map.manage'],
                         ],
                     ],
@@ -64,6 +65,7 @@ class LocationController extends Controller
                         'map-update' => ['POST'],
                         'map-delete' => ['POST'],
                         'clean-map' => ['POST'],
+                        'delete' => ['POST'],
                     ],
                 ],
             ]
@@ -74,7 +76,8 @@ class LocationController extends Controller
     public function beforeAction($action) {
         if (in_array($action->id, ['create', 'update'])) {
             // bloqueia acesso direto
-            return $this->redirect(['site/error-page', 'type' => 'action-unavailable']);
+            $this->redirect(['site/error-page', 'type' => 'action-unavailable']);
+            return false;
         }
 
         return parent::beforeAction($action);
@@ -123,14 +126,9 @@ class LocationController extends Controller
         if ($this->request->isPost) {
            $model->load($this->request->post());
 
-           $entity = Entity::createEntity(Entity::LOCATION_ID);
-           if($entity !== null) {
-               $model->entity_id = $entity->id;
-
-               if($model->save()) {
-                   return $this->redirect(['view', 'id' => $model->id]);
-               }
-           }
+            if (Entity::saveWithEntity($model)) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            }
         } else {
             $model->loadDefaultValues();
         }
@@ -262,13 +260,6 @@ class LocationController extends Controller
 
         $geomJson = json_encode($geometry, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
-        // Cria registo entity associado à location com ID 1XXXX
-        $entity = Entity::createEntity(Entity::LOCATION_ID);
-
-        if ($entity === null) {
-            throw new \yii\web\ServerErrorHttpException('Erro ao criar entity.');
-        }
-
         $model = new Location();
         $model->location_type_id = $locationTypeId;
         $model->name = $name;
@@ -276,9 +267,8 @@ class LocationController extends Controller
         $model->geometry = $geomJson;
         $model->status_type_id = $statusTypeId;
         $model->is_critical = $isCritical;
-        $model->entity_id = $entity->id;
 
-        if (!$model->save()) {
+        if (!Entity::saveWithEntity($model)) {
             throw new \yii\web\ServerErrorHttpException(json_encode($model->errors));
         }
 
@@ -356,8 +346,10 @@ class LocationController extends Controller
     public function actionCleanMap() {
         Yii::$app->response->format = Response::FORMAT_JSON;
 
-        Location::updateAll(['geometry' => null]);
-        LodgingSite::updateAll(['geometry' => null]);
+        Yii::$app->db->transaction(static function () {
+            Location::updateAll(['geometry' => null]);
+            LodgingSite::updateAll(['geometry' => null]);
+        });
 
         return [
             'ok' => true,

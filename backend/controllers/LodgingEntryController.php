@@ -2,7 +2,7 @@
 
 namespace backend\controllers;
 
-use common\models\Branch;
+use common\models\LodgingSite;
 use common\models\LodgingEntry;
 use app\models\LodgingEntrySearch;
 use common\models\Unit;
@@ -56,7 +56,8 @@ class LodgingEntryController extends Controller
 
     public function beforeAction($action) {
         if (in_array($action->id, ['view', 'update'])) {
-            return $this->redirect(['site/error-page', 'type' => 'action-unavailable']);
+            $this->redirect(['site/error-page', 'type' => 'action-unavailable']);
+            return false;
         }
 
         return parent::beforeAction($action);
@@ -98,35 +99,30 @@ class LodgingEntryController extends Controller
      * @return string|\yii\web\Response
      */
     public function actionCreate($lodging_site_id) {
+        if (!LodgingSite::find()->where(['id' => $lodging_site_id])->exists()) {
+            throw new NotFoundHttpException('Alojamento inexistente.');
+        }
         $model = new LodgingEntry();
         $model->lodging_site_id = $lodging_site_id;
-        $model->checkin_at = date('Y-m-d H:i:s');
+        $model->checkin_at = date('Y-m-d');
         $unitArray = Unit::dropDown();
 
-        if ($this->request->isPost) {
-            $model->load($this->request->post());
-            $lodgingSite = $model->lodgingSite;
-            if ($model->people_count > $lodgingSite->capacity_available) {
-                $model->addError('people_count', 'Não há camas disponíveis suficientes.');
-            } else {
-                $transaction = Yii::$app->db->beginTransaction();
-                try {
-                    if (!$model->save()) {
-                        throw new \Exception('Erro ao guardar entrada.');
-                    }
-                    $lodgingSite->capacity_available -= $model->people_count;
-                    if (!$lodgingSite->save(false)) {
-                        throw new \Exception('Erro ao atualizar capacidade disponível.');
-                    }
-                    $transaction->commit();
-                    return $this->redirect(['lodging-site/view', 'id' => $model->lodging_site_id]);
-                } catch (\Throwable $e) {
-                    $transaction->rollBack();
-                    throw $e;
+        if ($this->request->isPost && $model->load($this->request->post())) {
+            $model->lodging_site_id = $lodging_site_id;
+            $model->checkout_at = null;
+            $saved = Yii::$app->db->transaction(function () use ($model) {
+                $site = $this->lockSite($model->lodging_site_id);
+                $model->populateRelation('lodgingSite', $site);
+                if (!$model->save()) {
+                    return false;
                 }
+                $site->capacity_available -= $model->people_count;
+                $this->saveCapacity($site);
+                return true;
+            });
+            if ($saved) {
+                return $this->redirect(['lodging-site/view', 'id' => $model->lodging_site_id]);
             }
-        } else {
-            $model->loadDefaultValues();
         }
 
         return $this->render('create', [
@@ -166,25 +162,7 @@ class LodgingEntryController extends Controller
      */
     public function actionDelete($id)
     {
-        //Guarda o lodging_site_id antes do registo ser apagado, já que é necessário para o redirecionamento correto.
-        $model = $this->findModel($id);
-        $viewId = $model->lodging_site_id;
-        $bedsOccupied = $model->people_count;
-        $lodgingSite = $model->lodgingSite;
-
-        if ($model->checkout_at === null) {
-            $lodgingSite->capacity_available += $bedsOccupied;
-
-            if ($lodgingSite->capacity_available > $lodgingSite->capacity_total) {
-                $lodgingSite->capacity_available = $lodgingSite->capacity_total;
-            }
-
-            $lodgingSite->save(false);
-        }
-
-        $model->delete();
-
-        return $this->redirect(['lodging-site/view', 'id' => $viewId]);
+        return $this->releaseEntry($id, true);
     }
 
     /**
@@ -210,42 +188,52 @@ class LodgingEntryController extends Controller
      */
     public function actionCheckout($id)
     {
-        $model = $this->findModel($id);
+        return $this->releaseEntry($id, false);
+    }
 
-        if ($model->checkout_at !== null) {
-            Yii::$app->session->setFlash('warning', 'Checkout já foi feito.');
-
-            return $this->redirect(['lodging-site/view', 'id' => $model->lodging_site_id]);
+    private function lockSite($id): LodgingSite
+    {
+        $site = LodgingSite::findBySql('SELECT * FROM {{%lodging_site}} WHERE id = :id FOR UPDATE', [':id' => $id])->one();
+        if (!$site) {
+            throw new NotFoundHttpException('Alojamento inexistente.');
         }
+        return $site;
+    }
 
-        $transaction = Yii::$app->db->beginTransaction();
-
-        try {
-            $model->checkout_at = date('Y-m-d H:i:s');
-
-            if (!$model->save(false)) {
-                throw new \Exception('Erro ao guardar checkout.');
-            }
-
-            $lodgingSite = $model->lodgingSite;
-            $lodgingSite->capacity_available += $model->people_count;
-
-            if ($lodgingSite->capacity_available > $lodgingSite->capacity_total) {
-                $lodgingSite->capacity_available = $lodgingSite->capacity_total;
-            }
-
-            if (!$lodgingSite->save(false)) {
-                throw new \Exception('Erro ao atualizar capacidade disponível.');
-            }
-
-            $transaction->commit();
-
-            Yii::$app->session->setFlash('success', 'Checkout realizado com sucesso.');
-        } catch (\Throwable $e) {
-            $transaction->rollBack();
-            throw $e;
+    private function saveCapacity(LodgingSite $site): void
+    {
+        if (!$site->save(false, ['capacity_available'])) {
+            throw new \RuntimeException('Erro ao atualizar capacidade disponível.');
         }
+    }
 
-        return $this->redirect(['lodging-site/view', 'id' => $model->lodging_site_id]);
+    private function releaseEntry($id, bool $delete)
+    {
+        $siteId = Yii::$app->db->transaction(function () use ($id, $delete) {
+            $entry = LodgingEntry::findBySql('SELECT * FROM {{%lodging_entry}} WHERE id = :id FOR UPDATE', [':id' => $id])->one();
+            if (!$entry) {
+                throw new NotFoundHttpException('Entrada inexistente.');
+            }
+            if ($entry->checkout_at === null) {
+                $site = $this->lockSite($entry->lodging_site_id);
+                $site->capacity_available = min($site->capacity_total, $site->capacity_available + $entry->people_count);
+                $this->saveCapacity($site);
+                if (!$delete) {
+                    $entry->checkout_at = date('Y-m-d H:i:s');
+                    if (!$entry->save(false, ['checkout_at'])) {
+                        throw new \RuntimeException('Erro ao guardar checkout.');
+                    }
+                    Yii::$app->session->setFlash('success', 'Checkout realizado com sucesso.');
+                }
+            } elseif (!$delete) {
+                Yii::$app->session->setFlash('warning', 'Checkout já foi feito.');
+            }
+            if ($delete && $entry->delete() !== 1) {
+                throw new \RuntimeException('Erro ao apagar entrada.');
+            }
+            return $entry->lodging_site_id;
+        });
+
+        return $this->redirect(['lodging-site/view', 'id' => $siteId]);
     }
 }

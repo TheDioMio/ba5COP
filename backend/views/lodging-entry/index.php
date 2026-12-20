@@ -18,7 +18,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <h1><?= Html::encode($this->title) ?></h1>
 
     <p>
-        <?= Html::a('Create Lodging Entry', ['create'], ['class' => 'btn btn-success']) ?>
+        <?= Html::a('Selecionar alojamento', ['lodging-site/index'], ['class' => 'btn btn-success']) ?>
     </p>
 
     <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
@@ -28,13 +28,14 @@ $this->params['breadcrumbs'][] = $this->title;
         'filterModel' => $searchModel,
         'columns' => [
             'lodging_site_id',
-            'branch_id',
+            'unit_id',
             'people_count',
             'checkin_at',
             //'checkout_at',
             //'notes',
             [
                 'class' => ActionColumn::className(),
+                'template' => '{delete}',
                 'urlCreator' => function ($action, LodgingEntry $model, $key, $index, $column) {
                     return Url::toRoute([$action, 'id' => $model->id]);
                  }

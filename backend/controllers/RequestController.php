@@ -157,14 +157,8 @@ class RequestController extends Controller
         if ($this->request->isPost) {
             $model->load($this->request->post());
 
-            $entity = Entity::createEntity(Entity::REQUEST_ID);
-
-            if ($entity !== null) {
-                $model->entity_id = $entity->id;
-
-                if ($model->save()) {
-                    return $this->redirect(['index']);
-                }
+            if (Entity::saveWithEntity($model)) {
+                return $this->redirect(['index']);
             }
         } else {
             $model->loadDefaultValues();
