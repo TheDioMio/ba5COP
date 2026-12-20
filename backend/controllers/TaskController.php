@@ -99,45 +99,34 @@ class TaskController extends Controller
         $statusArray = StatusType::getStatusDropdown(Entity::TASK_ID);
         $usersArray = User::dropDown();
 
+        if ($incident_id !== null) {
+            $incident = Incident::findOne($incident_id);
+            if (!$incident) {
+                throw new NotFoundHttpException('Ocorrência inexistente.');
+            }
+            $model->incident_id = $incident->id;
+        }
+
         if ($this->request->isPost) {
             $model->load($this->request->post());
+            $model->incident_id = $incident_id ?? $model->incident_id;
+            $model->location_id = filter_var($model->incident_id, FILTER_VALIDATE_INT) !== false
+                ? $model->incident?->location_id
+                : null;
+            $model->status_type_id = StatusType::STATUS_TASK_NEW;
+            $model->created_by = Yii::$app->user->id;
+            $model->created_at = date('Y-m-d H:i:s');
 
-            if ($incident_id !== null) {
-                $incident = Incident::findOne($incident_id);
-
-                if ($incident !== null) {
-                    $model->incident_id = $incident->id;
-                    $model->location_id = $incident->location_id;
-                }
-            }
-
-            $entity = Entity::createEntity(Entity::TASK_ID);
-
-            if ($entity !== null) {
-                $model->entity_id = $entity->id;
-                $model->status_type_id = StatusType::STATUS_TASK_NEW;
-                $model->created_by = Yii::$app->user->id;
-                $model->created_at = date('Y-m-d H:i:s');
-
-                if ($model->save()) {
-                    return $this->redirect(['view', 'id' => $model->id]);
-                }
+            if (Entity::saveWithEntity($model)) {
+                return $this->redirect(['view', 'id' => $model->id]);
             }
         } else {
             $model->loadDefaultValues();
-
-            if ($incident_id !== null) {
-                $incident = Incident::findOne($incident_id);
-
-                if ($incident !== null) {
-                    $model->incident_id = $incident->id;
-                    $model->location_id = $incident->location_id;
-                }
-            }
         }
 
         return $this->render('create', [
             'model' => $model,
+            'chooseIncident' => $incident_id === null,
             'locationsArray' => $locationsArray,
             'incidentsArray' => $incidentsArray,
             'prioritiesArray' => $prioritiesArray,

@@ -12,7 +12,7 @@ $userLogado = Yii::$app->user->identity;
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
     <a href="#" class="brand-link py-0">
-        <?= Html::img('@web/img/BA5_Brasao', [
+        <?= Html::img('@web/img/BA5_Brasao.png', [
             'alt' => 'Brasao BA5',
             'class' => 'img-logo-dashboard'
         ]) ?>

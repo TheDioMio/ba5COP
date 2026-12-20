@@ -2006,28 +2006,11 @@ $this->registerJs(<<<JS
         );
     }
 
-    function refreshCopMap() {
-        const mapApi = window.copMapReadOnly;
-        if (!mapApi) return;
-
-        const isHidden = body.classList.contains('cop-navbar-hidden');
-
-        if (isHidden && typeof mapApi.fitCover === 'function') {
-            mapApi.fitCover();
-        } else if (!isHidden && typeof mapApi.fitContain === 'function') {
-            mapApi.fitContain();
-        }
-    }
-
     if (localStorage.getItem(storageKey) === '1') {
         body.classList.add('cop-navbar-hidden');
     }
 
     syncNavbarState();
-
-    setTimeout(refreshCopMap, 200);
-    setTimeout(refreshCopMap, 500);
-
     toggleBtn.addEventListener('click', function () {
         body.classList.toggle('cop-navbar-hidden');
 
@@ -2035,11 +2018,6 @@ $this->registerJs(<<<JS
         localStorage.setItem(storageKey, isHidden ? '1' : '0');
 
         syncNavbarState();
-
-        setTimeout(refreshCopMap, 50);
-        setTimeout(refreshCopMap, 200);
-        setTimeout(refreshCopMap, 400);
-        setTimeout(refreshCopMap, 700);
     });
 })();
 JS);

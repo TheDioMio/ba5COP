@@ -25,44 +25,12 @@ class VerifyEmailCest
         ];
     }
 
-    public function checkEmptyToken(FunctionalTester $I)
+    public function guestCannotActivateAccount(FunctionalTester $I)
     {
-        $I->amOnRoute('site/verify-email', ['token' => '']);
-        $I->canSee('Bad Request', 'h1');
-        $I->canSee('Verify email token cannot be blank.');
-    }
-
-    public function checkInvalidToken(FunctionalTester $I)
-    {
-        $I->amOnRoute('site/verify-email', ['token' => 'wrong_token']);
-        $I->canSee('Bad Request', 'h1');
-        $I->canSee('Wrong verify email token.');
-    }
-
-    public function checkNoToken(FunctionalTester $I)
-    {
-        $I->amOnRoute('site/verify-email');
-        $I->canSee('Bad Request', 'h1');
-        $I->canSee('Missing required parameters: token');
-    }
-
-    public function checkAlreadyActivatedToken(FunctionalTester $I)
-    {
-        $I->amOnRoute('site/verify-email', ['token' => 'already_used_token_1548675330']);
-        $I->canSee('Bad Request', 'h1');
-        $I->canSee('Wrong verify email token.');
-    }
-
-    public function checkSuccessVerification(FunctionalTester $I)
-    {
-        $I->amOnRoute('site/verify-email', ['token' => '4ch0qbfhvWwkcuWqjN8SWRq72SOw1KYT_1548675330']);
-        $I->canSee('Your email has been confirmed!');
-        $I->canSee('Congratulations!', 'h1');
-        $I->dontSee('Logout (test.test)', 'form button[type=submit]');
-        $I->seeRecord('common\models\User', [
-            'username' => 'test.test',
-            'email' => 'test@mail.com',
-            'status' => User::STATUS_ACTIVE
-        ]);
+        foreach ([[], ['token' => 'wrong_token'], ['token' => '4ch0qbfhvWwkcuWqjN8SWRq72SOw1KYT_1548675330']] as $params) {
+            $I->amOnRoute('site/verify-email', $params);
+            $I->seeElement('#login-form');
+            $I->seeRecord(User::class, ['username' => 'test.test', 'status' => User::STATUS_INACTIVE]);
+        }
     }
 }

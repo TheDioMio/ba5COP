@@ -20,6 +20,7 @@ $this->title = 'Gestão de Tarefas';
         <div class="card-body">
             <?= $this->render('_form', [
                 'model' => $model,
+                'chooseIncident' => $chooseIncident,
                 'locationsArray' => $locationsArray,
                 'incidentsArray' => $incidentsArray,
                 'prioritiesArray' => $prioritiesArray,

@@ -184,13 +184,43 @@ class Entity extends \yii\db\ActiveRecord
     }
 
 
+    /** Guarda a entidade e o registo associado na mesma transação. */
+    public static function saveWithEntity(Location|Incident|Task|Request|DecisionLog $model): bool
+    {
+        $type = match (true) {
+            $model instanceof Location => self::LOCATION_ID,
+            $model instanceof Incident => self::INCIDENT_ID,
+            $model instanceof Task => self::TASK_ID,
+            $model instanceof Request => self::REQUEST_ID,
+            $model instanceof DecisionLog => self::DECISION_ID,
+        };
+        $transaction = self::getDb()->beginTransaction();
+        try {
+            $entity = self::createEntity($type);
+            if ($entity === null) {
+                throw new \RuntimeException('Erro ao criar entidade.');
+            }
+            $model->entity_id = $entity->id;
+            if (!$model->save()) {
+                $transaction->rollBack();
+                $model->entity_id = null;
+                return false;
+            }
+            $transaction->commit();
+            return true;
+        } catch (\Throwable $error) {
+            $transaction->rollBack();
+            throw $error;
+        }
+    }
+
     /**
      * Atribui ID's de identidade automaticamente, dependendo de que entidade se trata.
      * EX: Nova REQUEST é criada (começado pelo ID 4XXXX), atribui o próximo ID disponível.
      * [id => task/incident/request.title]
      */
 
-    public static function createEntity(int $entityType): ?self
+    private static function createEntity(int $entityType): ?self
     {
         $start = match ($entityType) {
             self::LOCATION_ID => 10000,
@@ -198,14 +228,21 @@ class Entity extends \yii\db\ActiveRecord
             self::TASK_ID => 30000,
             self::REQUEST_ID => 40000,
             self::DECISION_ID => 50000,
-            default => null,
         };
 
         $end = $start + 9999;
 
-        $max = self::find()
-            ->where(['between', 'id', $start, $end])
-            ->max('id');
+        // Serializa a atribuição de números do mesmo tipo, mesmo com a faixa vazia.
+        $db = self::getDb();
+        $db->createCommand('SELECT id FROM {{%entity_type}} WHERE id = :type FOR UPDATE',
+            [':type' => $entityType])->queryScalar();
+        $max = $db->createCommand(
+            'SELECT id FROM {{%entity}} WHERE id BETWEEN :start AND :end ORDER BY id DESC LIMIT 1 FOR UPDATE',
+            [':start' => $start, ':end' => $end]
+        )->queryScalar();
+        if ((int) $max >= $end) {
+            throw new \OverflowException('Intervalo de identificadores de entidade esgotado.');
+        }
 
         $entity = new self();
         $entity->id = $max ? ((int)$max + 1) : $start;

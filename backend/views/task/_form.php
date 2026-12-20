@@ -12,6 +12,12 @@ use yii\widgets\ActiveForm;
 
     <?php $form = ActiveForm::begin(); ?>
 
+    <?php if ($chooseIncident ?? false): ?>
+        <?= $form->field($model, 'incident_id')->dropDownList($incidentsArray, [
+            'prompt' => '-- OCORRÊNCIA --',
+        ]) ?>
+    <?php endif; ?>
+
     <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
 
     <?= $form->field($model, 'description')->textInput(['maxlength' => true]) ?>
@@ -25,7 +31,7 @@ use yii\widgets\ActiveForm;
         ->label('Entregue a') ?>
 
     <?= $form->field($model, 'due_at')->input('date', [
-        'min' => date('Y-m-d'),
+        'min' => $model->isNewRecord ? date('Y-m-d') : substr($model->created_at, 0, 10),
     ]) ?>
 
     <div class="form-group">

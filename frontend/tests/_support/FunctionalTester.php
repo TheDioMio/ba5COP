@@ -22,6 +22,15 @@ class FunctionalTester extends \Codeception\Actor
     use _generated\FunctionalTesterActions;
 
 
+    public function checkRestrictedForm(string $route, array $params): void
+    {
+        $this->amOnRoute($route);
+        $this->seeElement('#login-form');
+        $this->sendAjaxPostRequest(\yii\helpers\Url::to(['/' . $route]), $params);
+        $this->seeResponseCodeIs(302);
+        $this->dontSeeEmailIsSent();
+    }
+
     public function seeValidationError($message)
     {
         $this->see($message, '.invalid-feedback');

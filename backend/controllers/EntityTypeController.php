@@ -53,7 +53,8 @@ class EntityTypeController extends Controller
 
     public function beforeAction($action) {
         if (in_array($action->id, ['view'])) {
-            return $this->redirect(['site/error-page', 'type' => 'action-unavailable']);
+            $this->redirect(['site/error-page', 'type' => 'action-unavailable']);
+            return false;
         }
 
         return parent::beforeAction($action);

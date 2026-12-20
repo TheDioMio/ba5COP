@@ -24,12 +24,12 @@ window.initCopMapReadOnly = function (opts) {
         minZoom: opts.minZoom ?? -2,
         maxZoom: opts.maxZoom ?? 4,
         zoomControl: false,
+        zoomSnap: 0.01,
         attributionControl: false,
         scrollWheelZoom: opts.scrollWheelZoom ?? false,
     });
 
     const bounds = [[0, 0], [IMG_H, IMG_W]];
-    const center = [IMG_H / 2, IMG_W / 2];
 
     L.imageOverlay(opts.imageUrl, bounds).addTo(map);
 
@@ -216,32 +216,26 @@ window.initCopMapReadOnly = function (opts) {
         map.setMaxBounds(bounds);
     }
 
-    function fitCover() {
-        map.invalidateSize(true);
-        const zoom = map.getBoundsZoom(bounds, true);
-        map.setView(center, zoom, { animate: false });
-        map.setMaxBounds(bounds);
+    fitContain();
+
+    const container = map.getContainer();
+    let resizeFrame;
+    function resizeMap() {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(() => {
+            if (container.clientWidth && container.clientHeight) {
+                fitContain();
+            }
+        });
     }
 
-    fitContain();
-    setTimeout(fitContain, 200);
-
-    let resizeTimeout;
-
-    window.addEventListener('resize', function () {
-        clearTimeout(resizeTimeout);
-        resizeTimeout = setTimeout(() => {
-            map.invalidateSize(true);
-        }, 100);
-    });
-
-    const container = document.getElementById(elId);
-
-    if (container && typeof ResizeObserver !== 'undefined') {
-        const observer = new ResizeObserver(() => {
-            map.invalidateSize(true);
-        });
+    if (typeof ResizeObserver !== 'undefined') {
+        const observer = new ResizeObserver(resizeMap);
         observer.observe(container);
+        map.once('unload', () => observer.disconnect());
+    } else {
+        window.addEventListener('resize', resizeMap);
+        map.once('unload', () => window.removeEventListener('resize', resizeMap));
     }
 
     function getStatusColor(status) {
@@ -647,7 +641,6 @@ window.initCopMapReadOnly = function (opts) {
     return {
         map: map,
         fitContain: fitContain,
-        fitCover: fitCover,
         reload: loadFeatures,
         stopAutoRefresh: function () {
             if (refreshTimer) {

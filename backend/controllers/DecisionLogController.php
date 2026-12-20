@@ -56,7 +56,8 @@ class DecisionLogController extends Controller
 
     public function beforeAction($action) {
         if (in_array($action->id, ['view'])) {
-            return $this->redirect(['site/error-page', 'type' => 'action-unavailable']);
+            $this->redirect(['site/error-page', 'type' => 'action-unavailable']);
+            return false;
         }
 
         return parent::beforeAction($action);
@@ -103,15 +104,10 @@ class DecisionLogController extends Controller
 
         if ($this->request->isPost) {
             $model->load($this->request->post());
-            $entity = Entity::createEntity(Entity::DECISION_ID);
+            $model->decided_at = date('Y-m-d H:i:s');
 
-            if ($entity !== null) {
-                $model->entity_id = $entity->id;
-                $model->decided_at = date('Y-m-d H:i:s');
-
-                if ($model->save()) {
-                    return $this->redirect(['index']);
-                }
+            if (Entity::saveWithEntity($model)) {
+                return $this->redirect(['index']);
             }
         } else {
             $model->loadDefaultValues();

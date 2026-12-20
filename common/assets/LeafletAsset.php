@@ -5,12 +5,14 @@ use yii\web\AssetBundle;
 
 class LeafletAsset extends AssetBundle
 {
+    public $sourcePath = '@common/../node_modules/leaflet/dist';
+
     public $css = [
-        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+        'leaflet.css',
     ];
 
     public $js = [
-        'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+        'leaflet.js',
     ];
 
     public $jsOptions = ['position' => \yii\web\View::POS_END];
