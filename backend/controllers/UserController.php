@@ -126,6 +126,7 @@ class UserController extends Controller
         $roles = Yii::$app->authManager->getRoles();
 
         if ($form->load(Yii::$app->request->post()) && $form->save()) {
+            Yii::$app->session->setFlash('success', 'Registo criado.');
             return $this->redirect(['view', 'id' => $form->id]);
         }
 
@@ -148,6 +149,7 @@ class UserController extends Controller
         $roles = Yii::$app->authManager->getRoles();
 
         if ($form->load(Yii::$app->request->post()) && $form->save()) {
+            Yii::$app->session->setFlash('success', 'Alterações guardadas.');
             return $this->redirect(['view', 'id' => $form->id]);
         }
 

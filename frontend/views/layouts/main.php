@@ -22,7 +22,7 @@ $mainClass = $isDashboard ? 'frontend-main dashboard-layout' : 'frontend-main';
 ?>
 <?php $this->beginPage() ?>
     <!DOCTYPE html>
-    <html lang="<?= Yii::$app->language ?>" class="h-100">
+    <html lang="pt-PT" class="h-100">
     <head>
         <meta charset="<?= Yii::$app->charset ?>">
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -45,6 +45,7 @@ $mainClass = $isDashboard ? 'frontend-main dashboard-layout' : 'frontend-main';
                 'class' => 'navbar-brand d-flex align-items-center'
             ],
             'options' => [
+                'id' => 'copNav',
                 'class' => 'navbar navbar-expand-lg navbar-dark ba5-navbar fixed-top',
             ],
             'innerContainerOptions' => ['class' => 'container-fluid px-3 px-lg-4'],
@@ -52,13 +53,13 @@ $mainClass = $isDashboard ? 'frontend-main dashboard-layout' : 'frontend-main';
 
         $menuItems = [
             [
-                'label' => 'DASHBOARD',
+                'label' => 'Painel',
                 'url' => ['/dashboard/index'],
                 'active' => $currentRoute === 'dashboard/index',
                 'visible' => Yii::$app->user->can('login.frontend'),
             ],
 //            ['label' => 'COP', 'url' => ['/site/cop'], 'active' => $currentRoute === 'site/cop'],
-            ['label' => 'SOBRE', 'url' => ['/site/about'], 'active' => $currentRoute === 'site/about'],
+            ['label' => 'Sobre', 'url' => ['/site/about'], 'active' => $currentRoute === 'site/about'],
 //            ['label' => 'Contacto', 'url' => ['/site/contact'], 'active' => $currentRoute === 'site/contact'],
         ];
 
@@ -71,6 +72,12 @@ $mainClass = $isDashboard ? 'frontend-main dashboard-layout' : 'frontend-main';
         echo '<div class="d-flex align-items-center gap-2 ms-lg-3">';
 
 
+        if ($isDashboard) {
+            echo Html::tag('time', 'Painel · ' . date('d/m/Y H:i'), [
+                'class' => 'cop-data-time d-none d-lg-inline', 'datetime' => date(DATE_ATOM),
+                'title' => 'Dados carregados ao abrir o painel (hora de Lisboa)',
+            ]);
+        }
         /* Switch Dark / Light Mode - apenas no dashboard */
         if ($isDashboard) {
             echo Html::button(
@@ -91,11 +98,13 @@ $mainClass = $isDashboard ? 'frontend-main dashboard-layout' : 'frontend-main';
 
 
         if (Yii::$app->user->isGuest) {
-            echo Html::a('Entrar', ['/site/login'], ['class' => 'btn btn-sm btn-ba5-primary']);
+            if ($currentRoute !== 'site/login') {
+                echo Html::a('Entrar', ['/site/login'], ['class' => 'btn btn-sm btn-ba5-primary']);
+            }
         } else {
             echo Html::beginForm(['/site/logout'], 'post', ['class' => 'm-0']);
             echo Html::submitButton(
-                '<i class="fa-solid fa-right-from-bracket"></i> LOGOUT',
+                '<i class="fa-solid fa-right-from-bracket"></i> Sair',
                 [
                     'class' => 'btn btn-sm btn-ba5-secondary btn-ba5-logout',
                     'encode' => false,

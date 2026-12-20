@@ -7,20 +7,19 @@ use yii\widgets\DetailView;
 /** @var common\models\EntityType $model */
 
 $this->title = $model->name;
-$this->params['breadcrumbs'][] = ['label' => 'Entity Types', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Tipos de entidade', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
 <div class="entity-type-view">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
     <p>
-        <?= Html::a('Update', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id], [
+        <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+        <?= Html::a('Editar', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
+        <?= Html::a('Eliminar', ['delete', 'id' => $model->id], [
             'class' => 'btn btn-danger',
             'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
+                'confirm' => 'Eliminar este registo? Esta ação não pode ser anulada.',
                 'method' => 'post',
             ],
         ]) ?>

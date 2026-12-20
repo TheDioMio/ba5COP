@@ -81,7 +81,7 @@ $userLogado = Yii::$app->user->identity;
                                 'visible' => Yii::$app->user->can('lodging.manage'),
                             ],
                             [
-                                'label' => 'Gestão Decision Log',
+                                'label' => 'Registo de decisões',
                                 'url' => ['decision-log/index'],
                                 'icon' => 'clipboard-list',
                                 'visible' => Yii::$app->user->can('decisionLog.manage'),
@@ -122,7 +122,7 @@ $userLogado = Yii::$app->user->identity;
                         'options' => ['class' => 'nav-item nav-admin'],
                         'items' => [
                             [
-                                'label' => 'Audit Log',
+                                'label' => 'Auditoria',
                                 'url' => ['audit-log/index'],
                                 'icon' => 'history',
                                 'visible' => Yii::$app->user->can('audit.view'),
@@ -133,7 +133,7 @@ $userLogado = Yii::$app->user->identity;
 
                     // ZONA PERIGOSA
                     [
-                        'label' => 'DANGER ZONE',
+                        'label' => 'Zona de risco',
                         'icon' => 'cogs',
                         'options' => ['class' => 'nav-item nav-danger-zone'],
                         'visible' => Yii::$app->user->can('sensibleEntity.manage'),
@@ -144,7 +144,7 @@ $userLogado = Yii::$app->user->identity;
                                 'label' => 'Tipos de Dados', 'icon' => 'layer-group',
                                 'items' => [
                                     ['label' => 'Tipos de Prioridades', 'url' => ['priority/index'], 'icon' => 'none'],
-                                    ['label' => 'Tipos de Status', 'url' => ['status-type/index'], 'icon' => 'none'],
+                                    ['label' => 'Estados', 'url' => ['status-type/index'], 'icon' => 'none'],
                                     ['label' => 'Tipos de Incidentes', 'url' => ['incident-type/index'], 'icon' => 'none'],
                                     ['label' => 'Tipos de Entidades', 'url' => ['entity-type/index'], 'icon' => 'none'],
                                     ['label' => 'Tipos de Pedidos', 'url' => ['request-type/index'], 'icon' => 'none'],

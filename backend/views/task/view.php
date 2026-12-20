@@ -33,7 +33,7 @@ $statusBadgeClass = match ($status) {
         <div class="card-header d-flex justify-content-end">
             <div class="card-tools">
                 <?= Html::a(
-                    '<i class="fas fa-arrow-left"></i>',
+                    '<i class="fas fa-arrow-left"></i> Voltar',
                     ['incident/index'],
                     [
                         'class' => 'btn btn-outline-secondary btn-sm mr-1',
@@ -50,7 +50,7 @@ $statusBadgeClass = match ($status) {
                             'title' => 'Iniciar tarefa',
                             'data' => [
                                 'method' => 'post',
-                                'confirm' => 'Passar esta tarefa para DOING?',
+                                'confirm' => 'Iniciar esta tarefa?',
                             ],
                         ]
                     ) ?>
@@ -63,14 +63,14 @@ $statusBadgeClass = match ($status) {
                             'title' => 'Concluir tarefa',
                             'data' => [
                                 'method' => 'post',
-                                'confirm' => 'Marcar esta tarefa como DONE?',
+                                'confirm' => 'Marcar esta tarefa como concluída?',
                             ],
                         ]
                     ) ?>
                 <?php endif; ?>
 
                 <?= Html::a(
-                    '<i class="fas fa-edit"></i>',
+                    '<i class="fas fa-edit"></i> Editar',
                     ['update', 'id' => $model->id],
                     [
                         'class' => 'btn btn-primary btn-sm mr-1',

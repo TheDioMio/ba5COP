@@ -2,6 +2,8 @@
 
 namespace backend\controllers;
 
+use Yii;
+
 use common\models\DecisionLog;
 use app\models\DecisionLogSearch;
 use common\models\Entity;
@@ -107,6 +109,7 @@ class DecisionLogController extends Controller
             $model->decided_at = date('Y-m-d H:i:s');
 
             if (Entity::saveWithEntity($model)) {
+                Yii::$app->session->setFlash('success', 'Registo criado.');
                 return $this->redirect(['index']);
             }
         } else {
@@ -132,6 +135,7 @@ class DecisionLogController extends Controller
         $statusArray = StatusType::getStatusDropdown(Entity::DECISION_ID);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Yii::$app->session->setFlash('success', 'Alterações guardadas.');
             return $this->redirect(['index']);
         }
 
@@ -151,7 +155,11 @@ class DecisionLogController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        if ($this->findModel($id)->delete() === 1) {
+            Yii::$app->session->setFlash('success', 'Registo eliminado.');
+        } else {
+            Yii::$app->session->setFlash('warning', 'O registo não foi eliminado.');
+        }
 
         return $this->redirect(['index']);
     }

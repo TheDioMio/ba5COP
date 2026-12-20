@@ -22,15 +22,47 @@ $asset = CopMapReadOnlyAsset::register($this);
 $imageUrl = $asset->baseUrl . '/img/img_mapa.jpg';
 $mapIconsBaseUrl = $asset->baseUrl . '/img/map-icons';
 
+$renderTrend = static function (array $kpi): string {
+    if (!$kpi['hasTrend']) {
+        return Html::tag('span', '—', [
+            'class' => 'cop-kpi-indicators',
+            'title' => 'Sem leitura anterior para comparar',
+        ]);
+    }
+
+    $dotClass = $kpi['trend'] === 'stable' ? 'is-warning' : $kpi['trendClass'];
+    $dot = Html::tag('span', '', ['class' => 'cop-kpi-semaphore ' . $dotClass, 'aria-hidden' => 'true']);
+    $arrow = Html::tag('span', Html::encode($kpi['trendIcon']), [
+        'class' => 'cop-kpi-trend ' . $kpi['trendClass'],
+        'title' => $kpi['trendLabel'],
+    ]);
+
+    return Html::tag('span', $dot . $arrow, ['class' => 'cop-kpi-indicators']);
+};
+
+$renderDelta = static function (array $kpi, ?int $since = null): string {
+    if (!$kpi['hasTrend']) {
+        return '';
+    }
+
+    $period = $since === null ? '24 h' : date('H:i', $since);
+    $title = $since === null ? 'Variação nas últimas 24 horas' : 'Variação desde ' . date('d/m/Y H:i', $since);
+    return Html::tag('small', sprintf('%+d · %s', $kpi['difference'], $period), [
+        'class' => 'cop-kpi-delta',
+        'title' => $title,
+    ]);
+};
+
 $copMapOptions = [
     'elId' => 'cop-map',
     'mode' => 'image',
     'imageUrl' => $imageUrl,
     'imageWidth' => 1066,
     'imageHeight' => 701,
-    'minZoom' => -2,
+    'minZoom' => -4,
     'maxZoom' => 4,
     'scrollWheelZoom' => true,
+    'zoomControls' => true,
     'locationsIndexUrl' => Url::to(['/site/cop-data']),
     'iconsBaseUrl' => $mapIconsBaseUrl,
     'refreshInterval' => 30000,
@@ -41,7 +73,7 @@ $copMapOptions = [
         <section class="cop-topbar">
 
             <button type="button"
-                    id="copNavbarToggle"
+                    id="copNavbarToggle" aria-controls="copNav"
                     class="cop-navbar-toggle-inline"
                     title="Esconder barra superior"
                     aria-label="Esconder barra superior">
@@ -49,90 +81,84 @@ $copMapOptions = [
             </button>
 
             <article class="cop-kpi-card kpi-clickable"
-                     role="region"
+                     role="button"
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#securityModal">
                 <div class="cop-kpi-head">
-                    <span class="cop-kpi-label"><?=Html::encode('Segurança')?></span>
-                    <span class="cop-kpi-indicators"></span>
+                    <span class="cop-kpi-label"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <?=Html::encode('Segurança')?></span>
+                    <?= $renderTrend($kpis['security']) ?>
                 </div>
-                <div class="cop-kpi-value is-warning"><?=Html::encode(count($activeSecurityIncidents))?></div>
-                <p><?=Html::encode('incidentes relacionados')?></p>
+                <div class="cop-kpi-value <?= Html::encode($kpis['security']['stateClass']) ?>"><?=Html::encode(count($activeSecurityIncidents))?></div>
+                <p>incidentes ativos <?= $renderDelta($kpis['security'], $observedSince) ?></p>
             </article>
 
             <article class="cop-kpi-card kpi-clickable"
-                     role="region"
+                     role="button"
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#perimeterModal">
                 <div class="cop-kpi-head">
-                    <span class="cop-kpi-label"><?=Html::encode('Perímetro')?></span>
+                    <span class="cop-kpi-label"><i class="fa-solid fa-vector-square" aria-hidden="true"></i> <?=Html::encode('Perímetro')?></span>
                     <span class="cop-kpi-indicators"></span>
                 </div>
-                <div class="cop-kpi-value is-warning"><?=Html::encode($perimeterPercentage . '%')?></div>
+                <div class="cop-kpi-value <?= Html::encode($kpis['perimeter']['stateClass']) ?>"><?=Html::encode($perimeterPercentage . '%')?></div>
                 <p><?=Html::encode('vedação operacional')?></p>
             </article>
 
             <article class="cop-kpi-card kpi-clickable"
-                     role="region"
+                     role="button"
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#energyModal">
                 <div class="cop-kpi-head">
-                    <span class="cop-kpi-label"><?=Html::encode('Energia')?></span>
+                    <span class="cop-kpi-label"><i class="fa-solid fa-bolt" aria-hidden="true"></i> <?=Html::encode('Energia')?></span>
                     <span class="cop-kpi-indicators"></span>
                 </div>
                 <div class="cop-kpi-value <?= Html::encode($kpis['energy']['stateClass'] )?>">
                     <?=Html::encode($totalOpPts . '/' . count($totalPts))?>
                 </div>
-                <p><?=Html::encode('postos de transformação')?></p>
+                <p><?=Html::encode('PT operacionais')?></p>
             </article>
 
             <article class="cop-kpi-card kpi-clickable"
-                     role="region"
+                     role="button"
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#waterModal">
                 <div class="cop-kpi-head">
-                    <span class="cop-kpi-label"><?=Html::encode('Água')?></span>
-                    <span class="cop-kpi-indicators"></span>
+                    <span class="cop-kpi-label"><i class="fa-solid fa-droplet" aria-hidden="true"></i> <?=Html::encode('Água')?></span>
+                    <?= $renderTrend($kpis['water']) ?>
                 </div>
                 <div class="cop-kpi-value <?=Html::encode($kpis['water']['stateClass'])?>">
                     <?=Html::encode(count($activeWaterIncidents))?>
                 </div>
-                <p><?=Html::encode('incidentes relacionados')?></p>
+                <p>incidentes ativos <?= $renderDelta($kpis['water'], $observedSince) ?></p>
             </article>
 
             <article class="cop-kpi-card kpi-clickable"
-                     role="region"
+                     role="button"
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#mobilityModal">
                 <div class="cop-kpi-head">
-                    <span class="cop-kpi-label"><?=Html::encode('Mobilidade')?></span>
+                    <span class="cop-kpi-label"><i class="fa-solid fa-route" aria-hidden="true"></i> <?=Html::encode('Mobilidade')?></span>
                     <span class="cop-kpi-indicators"></span>
                 </div>
-                <div class="cop-kpi-value is-warning"><?= Html::encode($openCriticalRoads . '/' . $totalCriticalRoads)?></div>
-                <p><?=Html::encode('corredores críticos')?></p>
+                <div class="cop-kpi-value <?= Html::encode($kpis['mobility']['stateClass']) ?>">
+                    <?= ($openCriticalRoads + $openCriticalParkings) . '/' . ($totalCriticalRoads + $totalCriticalParkings) ?>
+                </div>
+                <p title="Corredores e estacionamentos críticos operacionais">corredores e parques</p>
             </article>
 
             <article class="cop-kpi-card kpi-clickable"
-                     role="region"
+                     role="button"
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#bedsModal">
                 <div class="cop-kpi-head">
-                    <span class="cop-kpi-label"><?=Html::encode('Camas')?></span>
-                    <span class="cop-kpi-indicators">
-            <span class="cop-kpi-semaphore <?=Html::encode($kpis['beds']['stateClass'])?>"></span>
-            <?php if ($kpis['beds']['hasTrend']): ?>
-                <span class="cop-kpi-trend <?= Html::encode($kpis['beds']['trendClass'])?>"
-                      title="<?= Html::encode($kpis['beds']['trendLabel'])?>">
-                    <?= Html::encode($kpis['beds']['trendIcon'])?>
-                </span>
-            <?php endif; ?>
-        </span>
+                    <span class="cop-kpi-label"><i class="fa-solid fa-bed" aria-hidden="true"></i> <?=Html::encode('Camas')?></span>
+                    <?= $renderTrend($kpis['beds']) ?>
                 </div>
 
                 <div class="cop-kpi-value <?=Html::encode($kpis['beds']['stateClass'])?>">
@@ -141,31 +167,18 @@ $copMapOptions = [
 
                 <p>
                     <?=Html::encode('disponíveis')?>
-                    <?php if (($availableBedsDifference24H ?? 0) != 0): ?>
-                        <small class="cop-kpi-delta">
-                            <?= Html::encode(($availableBedsDifference24H > 0 ? '+' : '') . $availableBedsDifference24H . ' H24')?>
-                        </small>
-                    <?php endif; ?>
+                    <?= $renderDelta($kpis['beds']) ?>
                 </p>
             </article>
 
             <article class="cop-kpi-card kpi-clickable"
-                     role="region"
+                     role="button"
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#externalManpower">
                 <div class="cop-kpi-head">
-                    <span class="cop-kpi-label"><?=Html::encode('Efetivos externos')?></span>
-                    <span class="cop-kpi-indicators">
-            <span class="cop-kpi-semaphore <?=Html::encode($kpis['externalOccupancy']['stateClass'])?>"></span>
-
-            <?php if ($kpis['externalOccupancy']['hasTrend']): ?>
-                <span class="cop-kpi-trend <?=Html::encode($kpis['externalOccupancy']['trendClass'])?>"
-                      title="<?= Html::encode($kpis['externalOccupancy']['trendLabel'])?>">
-                    <?=Html::encode($kpis['externalOccupancy']['trendIcon'])?>
-                </span>
-            <?php endif; ?>
-        </span>
+                    <span class="cop-kpi-label"><i class="fa-solid fa-users" aria-hidden="true"></i> <?=Html::encode('Efetivos externos')?></span>
+                    <?= $renderTrend($kpis['externalOccupancy']) ?>
                 </div>
 
                 <div class="cop-kpi-value <?=Html::encode($kpis['externalOccupancy']['stateClass'])?>">
@@ -174,33 +187,20 @@ $copMapOptions = [
 
                 <p>
                     <?=Html::encode('ativos')?>
-                    <?php if (($externalOccupancyDifference24H ?? 0) != 0): ?>
-                        <small class="cop-kpi-delta">
-                            <?=Html::encode(($externalOccupancyDifference24H > 0 ? '+' : '') . $externalOccupancyDifference24H . ' H24')?>
-                        </small>
-                    <?php endif; ?>
+                    <?= $renderDelta($kpis['externalOccupancy']) ?>
                 </p>
             </article>
 
             <article class="cop-kpi-card kpi-clickable"
-                     role="region"
+                     role="button"
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#externalRequestsModal">
 
                 <div class="cop-kpi-head">
-                    <span class="cop-kpi-label"><?=Html::encode('Pedidos externos')?></span>
+                    <span class="cop-kpi-label"><i class="fa-solid fa-inbox" aria-hidden="true"></i> <?=Html::encode('Pedidos externos')?></span>
 
-                    <span class="cop-kpi-indicators">
-            <span class="cop-kpi-semaphore <?=Html::encode($kpis['externalRequests']['stateClass'])?>"></span>
-
-            <?php if ($kpis['externalRequests']['hasTrend']): ?>
-                <span class="cop-kpi-trend <?=Html::encode($kpis['externalRequests']['trendClass'])?>"
-                      title="<?=Html::encode($kpis['externalRequests']['trendLabel'])?>">
-                    <?=Html::encode($kpis['externalRequests']['trendIcon'])?>
-                </span>
-            <?php endif; ?>
-        </span>
+                    <?= $renderTrend($kpis['externalRequests']) ?>
                 </div>
 
                 <div class="cop-kpi-value <?=Html::encode($kpis['externalRequests']['stateClass'])?>">
@@ -209,33 +209,20 @@ $copMapOptions = [
 
                 <p>
                     <?=Html::encode('pendentes')?>
-                    <?php if (($externalRequestsDifference24H ?? 0) != 0): ?>
-                        <small class="cop-kpi-delta">
-                            <?= Html::encode(($externalRequestsDifference24H > 0 ? '+' : '') . $externalRequestsDifference24H . ' H24')?>
-                        </small>
-                    <?php endif; ?>
+                    <?= $renderDelta($kpis['externalRequests'], $observedSince) ?>
                 </p>
             </article>
 
             <article class="cop-kpi-card kpi-clickable"
-                     role="region"
+                     role="button"
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#criticalTasksModal">
 
                 <div class="cop-kpi-head">
-                    <span class="cop-kpi-label"><?=Html::encode('WO críticas')?></span>
+                    <span class="cop-kpi-label"><i class="fa-solid fa-list-check" aria-hidden="true"></i> <?=Html::encode('Tarefas críticas')?></span>
 
-                    <span class="cop-kpi-indicators">
-            <span class="cop-kpi-semaphore <?=Html::encode($kpis['criticalTasks']['stateClass'])?>"></span>
-
-            <?php if ($kpis['criticalTasks']['hasTrend']): ?>
-                <span class="cop-kpi-trend <?=Html::encode($kpis['criticalTasks']['trendClass'])?>"
-                      title="<?=Html::encode($kpis['criticalTasks']['trendLabel'])?>">
-                    <?=Html::encode($kpis['criticalTasks']['trendIcon'])?>
-                </span>
-            <?php endif; ?>
-        </span>
+                    <?= $renderTrend($kpis['criticalTasks']) ?>
                 </div>
 
                 <div class="cop-kpi-value <?=Html::encode($kpis['criticalTasks']['stateClass'])?>">
@@ -244,27 +231,23 @@ $copMapOptions = [
 
                 <p>
                     <?=Html::encode('planeadas')?>
-                    <?php if (($criticalTasksDifference24H ?? 0) != 0): ?>
-                        <small class="cop-kpi-delta">
-                            <?= Html::encode(($criticalTasksDifference24H > 0 ? '+' : '') . $criticalTasksDifference24H . ' H24')?>
-                        </small>
-                    <?php endif; ?>
+                    <?= $renderDelta($kpis['criticalTasks'], $observedSince) ?>
                 </p>
             </article>
 
             <article id="meteoCard" class="cop-kpi-card kpi-clickable"
-                     role="region"
+                     role="button"
                      tabindex="0"
                      data-bs-toggle="modal"
                      data-bs-target="#meteoModal">
                 <div class="cop-kpi-head">
-                    <span class="cop-kpi-label"><?=Html::encode('Meteorologia')?></span>
+                    <span class="cop-kpi-label"><i class="fa-solid fa-cloud-sun" aria-hidden="true"></i> <?=Html::encode('Meteorologia')?></span>
                     <span class="cop-kpi-indicators">
                     <small id="meteoTime" class="cop-kpi-time">--:--</small>
                     </span>
                 </div>
                 <div id="meteoStatus" class="cop-kpi-value is-success">---</div>
-                <p id="meteoSummary"><?=Html::encode('LOADING...')?></p>
+                <p id="meteoSummary"><?=Html::encode('A carregar…')?></p>
             </article>
         </section>
 
@@ -340,6 +323,10 @@ $copMapOptions = [
                 <article class="cop-card cop-map-card">
                     <div class="cop-map-wrap">
                         <div id="cop-map" class="cop-map"></div>
+                        <div class="cop-map-actions">
+                            <button type="button" class="cop-tool" id="copReset" title="Repor enquadramento" aria-label="Repor enquadramento"><i class="fa-solid fa-crosshairs"></i></button>
+                            <button type="button" class="cop-tool" data-expand="Mapa" title="Expandir mapa" aria-label="Expandir mapa"><i class="fa-solid fa-expand"></i></button>
+                        </div>
                     </div>
                 </article>
             </section>
@@ -356,7 +343,7 @@ $copMapOptions = [
 
                     <div class="cop-request-kpis">
                         <div class="cop-request-kpi">
-                            <span class="cop-kpi-label"><?=Html::encode('Novos (24h)')?></span>
+                            <span class="cop-kpi-label"><?=Html::encode('Novos (24 h)')?></span>
                             <div class="cop-kpi-value is-warning"><?=Html::encode(count($newExternalRequests))?></div>
                         </div>
 
@@ -537,6 +524,16 @@ $copMapOptions = [
 
         </section>
 
+        <?php
+        $estado = static function ($item) {
+            $cor = match ((int)$item->status_type_id) {
+                StatusType::STATUS_DECISION_BEING_FOLLOWED => 'badge bg-success',
+                StatusType::STATUS_DECISION_CANCELLED => 'badge bg-danger',
+                default => StatusType::getStatusLabels($item->status_type_id),
+            };
+            return Html::tag('span', Html::encode($item->statusType->description ?? '—'), ['class' => $cor]);
+        };
+        ?>
         <section class="cop-bottom">
             <article class="cop-card cop-bottom-wide">
 
@@ -550,7 +547,7 @@ $copMapOptions = [
 
                 <header class="cop-module-head cop-module-head-with-filter">
                     <div>
-                        <span class="cop-eyebrow"><?=Html::encode('Top 10 tarefas - WO Tracker')?></span>
+                        <span class="cop-eyebrow"><?=Html::encode('Últimas 10 tarefas')?></span>
                     </div>
 
                     <div class="dropdown cop-wo-status-dropdown">
@@ -596,26 +593,28 @@ $copMapOptions = [
                             <?php endforeach; ?>
                         </ul>
                     </div>
+                    <button class="cop-tool" type="button" data-expand="Tarefas" aria-label="Expandir tarefas" title="Expandir tarefas"><i class="fa-solid fa-expand"></i></button>
                 </header>
 
                 <div class="cop-table-scroll">
                     <table class="cop-table">
                         <thead>
                         <tr>
-                            <th><?=Html::encode('WO')?></th>
+                            <th><?=Html::encode('N.º')?></th>
                             <th><?=Html::encode('Prioridade')?></th>
                             <th><?=Html::encode('Tarefa')?></th>
                             <th><?=Html::encode('Responsável')?></th>
                             <th><?=Html::encode('Estado')?></th>
                             <th><?=Html::encode('Bloqueio')?></th>
-                            <th><?=Html::encode('ETC')?></th>
+                            <th><?=Html::encode('Prazo')?></th>
                         </tr>
                         </thead>
                         <tbody>
                         <?php if (!empty($latest10Tasks)): ?>
                             <?php foreach ($latest10Tasks as $task): ?>
-                                <tr>
-                                    <td><?=Html::encode('#'.$task->id ?? '—')?></td>
+                                <?php $late = $task->due_at && $task->due_at < date('Y-m-d') && (int)$task->status_type_id !== StatusType::STATUS_TASK_DONE; ?>
+                                <tr class="<?= $late ? 'cop-overdue' : '' ?>">
+                                    <td><?=Html::encode('#' . $task->id)?></td>
 
                                     <td>
                                         <?=Html::encode($task->priority->description ?? '—')?>
@@ -630,14 +629,15 @@ $copMapOptions = [
                                     </td>
 
                                     <td>
-                                        <?=Html::encode($task->statusType->description ?? '—')?>
+                                        <?= $estado($task) ?>
                                     </td>
 
                                     <td>
                                         <?=Html::encode($task->block_reason ?? 'Sem bloqueio')?>
                                     </td>
                                     <td>
-                                        <?=Html::encode(strtoupper(date('dMY', strtotime($task->due_at))))?>
+                                        <?= $task->due_at ? date('d/m/Y', strtotime($task->due_at)) : '—' ?>
+                                        <?php if ($late): ?><strong class="d-block">Em atraso</strong><?php endif; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -656,9 +656,10 @@ $copMapOptions = [
             <article class="cop-card">
                 <header class="cop-module-head">
                     <div>
-                        <span class="cop-eyebrow"><?=Html::encode('Decisions Log')?></span>
+                        <span class="cop-eyebrow"><?=Html::encode('Registo de decisões')?></span>
                     </div>
                     <span class="cop-badge"><?=Html::encode('Últimas 10')?></span>
+                    <button class="cop-tool" type="button" data-expand="Decisões" aria-label="Expandir decisões" title="Expandir decisões"><i class="fa-solid fa-expand"></i></button>
                 </header>
                 <div class="cop-table-scroll">
                     <table class="cop-table">
@@ -668,7 +669,7 @@ $copMapOptions = [
                             <th><?=Html::encode('Decisão')?></th>
                             <th><?=Html::encode('Decisor')?></th>
                             <th><?=Html::encode('Impacto')?></th>
-                            <th><?=Html::encode('Status')?></th>
+                            <th><?=Html::encode('Estado')?></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -676,7 +677,7 @@ $copMapOptions = [
                             <?php foreach ($latest10Decisions as $decision): ?>
                                 <tr>
                                     <td>
-                                        <?=Html::encode(strtoupper(date('dMY H:i', strtotime($decision->decided_at))))?>
+                                        <?=$decision->decided_at ? date('d/m/Y H:i', strtotime($decision->decided_at)) : '—'?>
                                     </td>
 
                                     <td>
@@ -684,7 +685,7 @@ $copMapOptions = [
                                     </td>
 
                                     <td>
-                                        <?=Html::encode($decision->decidedBy->username)?>
+                                        <?=Html::encode($decision->decidedBy->username ?? '—')?>
                                     </td>
 
                                     <td>
@@ -692,7 +693,7 @@ $copMapOptions = [
                                     </td>
 
                                     <td>
-                                        <?=Html::encode($decision->statusType->description)?>
+                                        <?= $estado($decision) ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -713,16 +714,18 @@ $copMapOptions = [
                     <div>
                         <span class="cop-eyebrow"><?=Html::encode('Riscos do Dia')?></span>
                     </div>
-                    <span class="cop-badge"><?=Html::encode('Top 5')?></span>
+                    <span class="cop-badge"><?=Html::encode('5 principais')?></span>
+                    <button class="cop-tool" type="button" data-expand="Riscos" aria-label="Expandir riscos" title="Expandir riscos"><i class="fa-solid fa-expand"></i></button>
                 </header>
 
+                <div class="cop-table-scroll">
                 <table class="cop-table">
                     <thead>
                     <tr>
                         <th><?=Html::encode('Risco')?></th>
                         <th><?=Html::encode('Controlo')?></th>
                         <th><?=Html::encode('Resp.')?></th>
-                        <th><?=Html::encode('Status')?></th>
+                        <th><?=Html::encode('Estado')?></th>
                     </tr>
                     </thead>
                     <tbody>
@@ -760,7 +763,7 @@ $copMapOptions = [
                                 </td>
 
                                 <td>
-                                    <?=Html::encode($risk->statusType->description) ?>
+                                    <?= $estado($risk) ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -773,6 +776,7 @@ $copMapOptions = [
                     <?php endif; ?>
                     </tbody>
                 </table>
+                </div>
             </article>
         </section>
     </div>
@@ -923,7 +927,7 @@ $copMapOptions = [
                         'contentOptions' => ['class' => 'cop-col-priority'],
                     ],
                     [
-                        'label' => 'Status',
+                        'label' => 'Estado',
                         'format' => 'raw',
                         'value' => function ($model) {
                             $badge = StatusType::getStatusLabels($model->status_type_id);
@@ -1007,7 +1011,7 @@ $copMapOptions = [
                         'value' => 'priority.description',
                     ],
                     [
-                        'label' => 'Status',
+                        'label' => 'Estado',
                         'format' => 'raw',
                         'value' => function ($model) {
                             $badge = StatusType::getStatusLabels($model->status_type_id);
@@ -1092,7 +1096,7 @@ $copMapOptions = [
                         'value' => 'priority.description',
                     ],
                     [
-                        'label' => 'Status',
+                        'label' => 'Estado',
                         'format' => 'raw',
                         'value' => function ($model) {
                             $badge = StatusType::getStatusLabels($model->statusType->id);
@@ -1166,7 +1170,7 @@ $copMapOptions = [
                     'title',
                     'description',
                     [
-                        'label' => 'Status',
+                        'label' => 'Estado',
                         'format' => 'raw',
                         'contentOptions' => [
                             'class' => 'text-center'
@@ -1221,18 +1225,18 @@ $copMapOptions = [
         </div>
 
         <div class="cop-modal-kpi">
-            <span class="cop-modal-kpi-label"><?=Html::encode('Entradas totais H24')?></span>
+            <span class="cop-modal-kpi-label"><?=Html::encode('Entradas totais · 24 h')?></span>
             <strong class="cop-modal-kpi-value"><?=Html::encode($externalEntries24H ?? 0)?></strong>
         </div>
 
         <div class="cop-modal-kpi">
-            <span class="cop-modal-kpi-label"><?=Html::encode('Saídas totais H24')?></span>
+            <span class="cop-modal-kpi-label"><?=Html::encode('Saídas totais · 24 h')?></span>
             <strong class="cop-modal-kpi-value"><?=Html::encode($externalExits24H ?? 0)?></strong>
         </div>
 
         <div class="cop-modal-kpi">
-            <span class="cop-modal-kpi-label"><?=Html::encode('Diferença H24')?></span>
-            <strong class="cop-modal-kpi-value is-warning"><?=Html::encode($externalOccupancyDifference24H ?? 0)?></strong>
+            <span class="cop-modal-kpi-label"><?=Html::encode('Diferença · 24 h')?></span>
+            <strong class="cop-modal-kpi-value <?= Html::encode($kpis['externalOccupancy']['trend'] === 'stable' ? 'is-warning' : $kpis['externalOccupancy']['trendClass']) ?>"><?= Html::encode($externalOccupancyDifference24H) ?></strong>
         </div>
     </div>
 
@@ -1338,7 +1342,7 @@ $copMapOptions = [
                         'columns' => [
                             'name',
                              [
-                               'label' => 'Status',
+                               'label' => 'Estado',
                                'format' => 'raw',
                                  'contentOptions' => [
                                      'class' => 'text-center'
@@ -1372,7 +1376,7 @@ $copMapOptions = [
                         'columns' => [
                             'name',
                             [
-                                'label' => 'Status',
+                                'label' => 'Estado',
                                 'format' => 'raw',
                                 'contentOptions' => [
                                     'class' => 'text-center'
@@ -1453,7 +1457,7 @@ $copMapOptions = [
                 'columns' => [
                         'name',
                     [
-                        'label' => 'Status',
+                        'label' => 'Estado',
                         'format' => 'raw',
                         'value' => function ($model) {
                             $badge = StatusType::getStatusLabels($model->status_type_id);
@@ -1858,7 +1862,7 @@ $copMapOptions = [
                 'columns' => [
                     'name',
                     [
-                        'label' => 'Status',
+                        'label' => 'Estado',
                         'format' => 'raw',
                         'value' => function ($model) {
                             $badge = StatusType::getStatusLabels($model->status_type_id);
@@ -1990,6 +1994,7 @@ $this->registerJs(<<<JS
     function syncNavbarState() {
         const isHidden = body.classList.contains('cop-navbar-hidden');
 
+        toggleBtn.setAttribute('aria-expanded', String(!isHidden));
         if (icon) {
             icon.classList.remove('fa-chevron-up', 'fa-chevron-down');
             icon.classList.add(isHidden ? 'fa-chevron-down' : 'fa-chevron-up');

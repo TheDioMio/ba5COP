@@ -5,13 +5,13 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var common\models\EntityUpdate $model */
 
-$this->title = 'Create Entity Update';
-$this->params['breadcrumbs'][] = ['label' => 'Entity Updates', 'url' => ['index']];
+$this->title = 'Criar atualização';
+$this->params['breadcrumbs'][] = ['label' => 'Atualizações de entidades', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="entity-update-create">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+    <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
 
     <?= $this->render('_form', [
         'model' => $model,

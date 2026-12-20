@@ -1,0 +1,84 @@
+/* Gestão do COP. Preservar a navegação e os componentes do AdminLTE. */
+body.sidebar-mini {
+    --cop-ink: #162a41;
+    --cop-muted: #50647b;
+    --cop-line: #d3deea;
+    --cop-primary: #235ac0;
+    --cop-accent: #087469;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: var(--cop-ink);
+}
+.sidebar-mini * { scrollbar-width: thin; scrollbar-color: #879cb4 transparent; }
+.sidebar-mini .main-sidebar { background: #0c1928; }
+.sidebar-mini .main-sidebar .brand-link { color: #71e2d5; border-color: #2b3a4b; }
+.sidebar-mini .main-sidebar .nav-sidebar .nav-link.active { background: var(--cop-primary); color: white; }
+.sidebar-mini .content-wrapper { background: #eff4f9; }
+.content-wrapper .content-header h1 { font-size: 1.45rem; font-weight: 650; color: var(--cop-ink); }
+.content-wrapper .content { padding: 0 1rem 1rem; }
+.content-wrapper .card,
+.content-wrapper .content > :is([class$="-index"], [class$="-view"], [class$="-update"], [class$="-create"]) {
+    border: 1px solid var(--cop-line);
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 5px 16px #1734510a !important;
+}
+.content-wrapper .content > :is([class$="-index"], [class$="-view"], [class$="-update"], [class$="-create"]) {
+    padding: 1rem;
+}
+.content-wrapper .content > [class$="-index"] > h1 { display: none; }
+.content-wrapper .card-header { border-color: var(--cop-line); }
+.content-wrapper .btn { border-radius: 9px; font-weight: 600; }
+.content-wrapper .btn-primary { background: var(--cop-primary); border-color: var(--cop-primary); }
+.content-wrapper .btn-success { background: var(--cop-accent); border-color: var(--cop-accent); }
+.content-wrapper .btn:is(.btn-primary,.btn-success):hover { filter: brightness(.87); }
+.content-wrapper .btn-outline-secondary { color: #405671; border-color: #9dafc4; }
+.content-wrapper .btn-outline-secondary:hover { color: white; }
+.content-wrapper .btn:focus-visible { outline: 3px solid #5092ff; outline-offset: 2px; }
+.content-wrapper .grid-view { overflow-x: auto; }
+.content-wrapper .grid-view .table { font-size: .92rem; color: var(--cop-ink); }
+.content-wrapper .grid-view th { background: #e8eff6; color: #304761; white-space: nowrap; }
+.content-wrapper .grid-view th a { color: #2154a4; }
+.content-wrapper .grid-view .table :is(th,td) { vertical-align: middle; padding: .6rem; border-color: #dde6ee; }
+.content-wrapper .grid-view .filters .form-control { min-width: 5rem; }
+.content-wrapper .grid-view .filters select { max-width: 18rem; }
+.content-wrapper .grid-view td:has(> .btn-sm) { white-space: nowrap; }
+.content-wrapper .grid-view .summary { font-size: .85rem; padding: .75rem; color: var(--cop-muted); }
+.content-wrapper .cop-fields {
+    display: grid;
+    gap: .75rem 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    max-width: 75rem;
+    margin: 0 0 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--cop-line);
+    border-radius: 12px;
+}
+.content-wrapper .cop-fields legend {
+    float: none;
+    width: auto;
+    font-size: .94rem;
+    font-weight: 700;
+    color: var(--cop-accent);
+    padding: 0 .45rem;
+    margin: 0;
+}
+.content-wrapper .cop-fields .form-group { margin: 0; min-width: 0; }
+.content-wrapper .cop-fields .form-group:has(input[type="hidden"]:only-child) { display: none; }
+.content-wrapper .cop-fields :is(.alert, .form-group:has(textarea)) { grid-column: 1 / -1; }
+.content-wrapper .cop-fields .control-label { color: #31455e; font-weight: 600; }
+.content-wrapper .form-control { border-radius: 8px; border-color: #afc1d5; color: var(--cop-ink); }
+.content-wrapper .form-control:focus { border-color: var(--cop-primary); box-shadow: 0 0 0 3px #235ac022; }
+.content-wrapper .has-error .form-control { border-color: #bb303b; }
+.content-wrapper .has-error .help-block { font-size: .9rem; color: #a1212c; margin-top: .3rem; }
+.content-wrapper .alert { border-radius: 10px; }
+@media (max-width: 640px) {
+    .content-wrapper .content { padding: 0 .25rem .5rem; }
+    .content-wrapper .card-body, .content-wrapper .cop-fields { padding: .75rem; }
+    .content-wrapper .card-tools { display: flex; flex-wrap: wrap; gap: .3rem; }
+    .content-wrapper .detail-view { display: block; overflow: auto; }
+}
+.sidebar-mini .main-header { background: #0c1928; }
+@media (max-width: 640px) {
+    .content-wrapper .user-view > .d-flex { flex-wrap: wrap; gap: .75rem; }
+    .content-wrapper .user-view .d-flex { flex-wrap: wrap; }
+}

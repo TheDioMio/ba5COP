@@ -5,14 +5,14 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var common\models\LodgingEntry $model */
 
-$this->title = 'Update Lodging Entry: ' . $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Lodging Entries', 'url' => ['index']];
+$this->title = 'Editar entrada · ' . $model->id;
+$this->params['breadcrumbs'][] = ['label' => 'Entradas em alojamentos', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->id, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Editar';
 ?>
 <div class="lodging-entry-update">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+    <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
 
     <?= $this->render('_form', [
         'model' => $model,

@@ -12,10 +12,13 @@ use yii\widgets\ActiveForm;
 
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'description')->textInput(['maxlength' => true]) ?>
+    <fieldset class="cop-fields">
+        <legend>Dados do registo</legend>
+        <?= $form->field($model, 'description')->textInput(['maxlength' => true])->label('Descrição') ?>
+    </fieldset>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Guardar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

@@ -3,7 +3,7 @@
 use common\models\Location;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
+use backend\widgets\ActionColumn;
 use yii\grid\GridView;
 
 /** @var yii\web\View $this */
@@ -17,7 +17,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <div class="card card-outline card-primary shadow-sm">
         <div class="card-header">
 <!--            <div class="card-tools float-right">-->
-<!--                --><?php //= Html::a('<i class="fas fa-plus-circle"></i>',
+<!--                --><?php //= Html::a('<i class="fas fa-plus-circle"></i> Criar',
 //                    ['create'],
 //                    [
 //                        'class' => 'btn btn-success',
@@ -39,14 +39,14 @@ $this->params['breadcrumbs'][] = $this->title;
                     ],
                     'name',
                     [
-                        'label' => 'Status',
+                        'label' => 'Estado',
                         'value' => 'statusType.description',
                     ],
 //                    'geometry:ntext',
                     //'updated_at',
                     //'entity_id',
                     [
-                        'class' => ActionColumn::className(),
+                        'class' => ActionColumn::class,
                         'template' => '{delete}',
                         'urlCreator' => function ($action, Location $model, $key, $index, $column) {
                             return Url::toRoute([$action, 'id' => $model->id]);

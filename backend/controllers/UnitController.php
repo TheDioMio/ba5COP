@@ -95,6 +95,7 @@ class UnitController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $model->save()) {
+                Yii::$app->session->setFlash('success', 'Registo criado.');
                 return $this->redirect(['view', 'id' => $model->id]);
             }
         } else {
@@ -118,6 +119,7 @@ class UnitController extends Controller
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Yii::$app->session->setFlash('success', 'Alterações guardadas.');
             return $this->redirect(['view', 'id' => $model->id]);
         }
 
@@ -135,7 +137,11 @@ class UnitController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        if ($this->findModel($id)->delete() === 1) {
+            Yii::$app->session->setFlash('success', 'Registo eliminado.');
+        } else {
+            Yii::$app->session->setFlash('warning', 'O registo não foi eliminado.');
+        }
 
         return $this->redirect(['index']);
     }

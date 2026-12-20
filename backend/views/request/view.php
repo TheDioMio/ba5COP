@@ -151,12 +151,12 @@ $createdAt = Yii::$app->formatter->asDatetime($model->created_at, 'short');
                     </h3>
 
                     <div class="ml-auto">
-                        <?= Html::a('<i class="fas fa-arrow-left"></i>', ['index'], [
+                        <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar', ['index'], [
                             'class' => 'btn btn-outline-secondary mr-1',
                             'title' => 'Voltar',
                         ]) ?>
 
-                        <?= Html::a('<i class="fas fa-edit"></i>', ['update', 'id' => $model->id], [
+                        <?= Html::a('<i class="fas fa-edit"></i> Editar', ['update', 'id' => $model->id], [
                             'class' => 'btn btn-primary',
                             'title' => 'Editar pedido',
                         ]) ?>

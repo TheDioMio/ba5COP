@@ -12,32 +12,38 @@ use yii\widgets\ActiveForm;
 
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'incident_type_id')
-        ->dropDownList($arrayIncidentTypes, ['prompt' => '-- TIPO DE INCIDENTE --'])
-        ->label('Tipo de Incidente') ?>
+    <fieldset class="cop-fields">
+        <legend>Incidente</legend>
+        <?= $form->field($model, 'incident_type_id')
+            ->dropDownList($arrayIncidentTypes, ['prompt' => '-- TIPO DE INCIDENTE --'])
+            ->label('Tipo de Incidente') ?>
 
-    <?= $form->field($model, 'location_id')
-        ->dropDownList($arrayLocations, ['prompt' => '-- LOCALIZAÇÃO --'])
-        ->label('Localização') ?>
+        <?= $form->field($model, 'location_id')
+            ->dropDownList($arrayLocations, ['prompt' => '-- LOCALIZAÇÃO --'])
+            ->label('Localização') ?>
 
-    <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
+        <?= $form->field($model, 'title')->textInput(['maxlength' => true])->label('Título') ?>
 
-    <?= $form->field($model, 'description')->textInput(['maxlength' => true]) ?>
+        <?= $form->field($model, 'description')->textInput(['maxlength' => true])->label('Descrição') ?>
+    </fieldset>
 
-    <?= $form->field($model, 'priority_id')
-        ->dropDownList($arrayPriorities, ['prompt' => '-- PRIORIDADE --'])
-        ->label('Prioridade') ?>
+    <fieldset class="cop-fields">
+        <legend>Classificação e reporte</legend>
+        <?= $form->field($model, 'priority_id')
+            ->dropDownList($arrayPriorities, ['prompt' => '-- PRIORIDADE --'])
+            ->label('Prioridade') ?>
 
-    <?= $form->field($model, 'status_type_id')
-        ->dropDownList($arrayStatus, ['prompt' => '-- STATUS --'])
-        ->label('Status') ?>
+        <?= $form->field($model, 'status_type_id')
+            ->dropDownList($arrayStatus, ['prompt' => 'Selecione o estado'])
+            ->label('Estado') ?>
 
-    <?= $form->field($model, 'reported_by')
-        ->dropDownList($arrayUsers, ['prompt' => '-- UTILIZADOR --'])
-        ->label('Reportado por?') ?>
+        <?= $form->field($model, 'reported_by')
+            ->dropDownList($arrayUsers, ['prompt' => '-- UTILIZADOR --'])
+            ->label('Reportado por') ?>
+    </fieldset>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Guardar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

@@ -3,20 +3,20 @@
 use common\models\DecisionLog;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
+use backend\widgets\ActionColumn;
 use yii\grid\GridView;
 
 /** @var yii\web\View $this */
 /** @var app\models\DecisionLogSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
-$this->title = 'Gestão do Log de Decisões';
+$this->title = 'Registo de decisões';
 ?>
 <div class="decision-log-index container-fluid">
     <div class="card card-outline card-primary shadow-sm">
         <div class="card-header">
             <div class="card-tools float-right">
-                <?= Html::a('<i class="fas fa-plus-circle"></i>',
+                <?= Html::a('<i class="fas fa-plus-circle"></i> Criar',
                     ['create'],
                     [
                         'class' => 'btn btn-success',
@@ -59,7 +59,7 @@ $this->title = 'Gestão do Log de Decisões';
                     ],
                     [
                         'template' => '{update} {delete}',
-                        'class' => ActionColumn::className(),
+                        'class' => ActionColumn::class,
                         'urlCreator' => function ($action, DecisionLog $model, $key, $index, $column) {
                             return Url::toRoute([$action, 'id' => $model->id]);
                         }

@@ -9,7 +9,7 @@ use common\models\StatusType;
 use common\models\Task;
 use common\models\User;
 use yii\data\ActiveDataProvider;
-use yii\grid\ActionColumn;
+use backend\widgets\ActionColumn;
 use yii\grid\GridView;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
@@ -32,7 +32,7 @@ $users = ArrayHelper::map(User::find()->orderBy('username')->all(), 'id', 'usern
             <div class="card-header">
                 <div class="card-tools float-right">
                     <?= Html::a(
-                        '<i class="fas fa-plus-circle"></i>',
+                        '<i class="fas fa-plus-circle"></i> Criar',
                         ['create'],
                         [
                             'class' => 'btn btn-success',
@@ -225,7 +225,7 @@ $users = ArrayHelper::map(User::find()->orderBy('username')->all(), 'id', 'usern
                                 ]
                             )
                             : Html::a(
-                                '<i class="fas fa-plus-circle"></i>',
+                                '<i class="fas fa-plus-circle"></i> Criar',
                                 ['task/create', 'incident_id' => $model->id],
                                 [
                                     'class' => 'btn btn-success btn-xs',

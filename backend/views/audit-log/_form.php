@@ -12,21 +12,23 @@ use yii\widgets\ActiveForm;
 
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'user_id')->dropDownList(
-            $usersArray,
-            ['prompt' => 'Selecione o utilizador...']
-    )->label('Utilizador') ?>
+    <fieldset class="cop-fields">
+        <legend>Dados do registo</legend>
+        <?= $form->field($model, 'user_id')->dropDownList(
+                $usersArray,
+                ['prompt' => 'Selecione o utilizador...']
+        )->label('Utilizador') ?>
 
-    <?= $form->field($model, 'entity_id')->dropDownList(
-        $entitiesArray,
-        ['prompt' => 'Selecione a untidade...']
-    )->label('Entidade') ?>
+        <?= $form->field($model, 'entity_id')->dropDownList(
+            $entitiesArray,
+            ['prompt' => 'Selecione a entidade...']
+        )->label('Entidade') ?>
 
-    <?= $form->field($model, 'action')->textInput(['maxlength' => true]) ?>
-
+        <?= $form->field($model, 'action')->textInput(['maxlength' => true])->label('Ação') ?>
+    </fieldset>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Guardar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

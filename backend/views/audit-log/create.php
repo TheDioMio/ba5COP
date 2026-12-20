@@ -6,7 +6,7 @@ use yii\helpers\Html;
 /** @var common\models\AuditLog $model */
 
 $this->title = 'Criar Registo de Edição';
-$this->params['breadcrumbs'][] = ['label' => 'Audit Logs', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Auditoria', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
@@ -14,7 +14,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <div class="card card-outline card-success shadow-sm">
         <div class="card-header">
             <div class="card-tools">
-                <?= Html::a('<i class="fas fa-arrow-left"></i>',
+                <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar',
                     ['index'],
                     [
                         'class' => 'btn btn-outline-secondary mr-1',

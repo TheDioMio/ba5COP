@@ -5,13 +5,13 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var common\models\StatusType $model */
 
-$this->title = 'Gestão de Tipos de Status';
+$this->title = 'Gestão de estados';
 ?>
 <div class="status-type-create container-fluid">
     <div class="card card-outline card-success shadow-sm">
         <div class="card-header">
             <div class="card-tools">
-                <?= Html::a('<i class="fas fa-arrow-left"></i>',
+                <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar',
                     ['index'],
                     [
                         'class' => 'btn btn-outline-secondary mr-1',

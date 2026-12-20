@@ -3,7 +3,7 @@
 use common\models\Priority;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
+use backend\widgets\ActionColumn;
 use yii\grid\GridView;
 
 /** @var yii\web\View $this */
@@ -16,7 +16,7 @@ $this->title = 'Gestão de Tipos de Prioridades';
     <div class="card card-outline card-primary shadow-sm">
         <div class="card-header">
             <div class="card-tools float-right">
-                <?= Html::a('<i class="fas fa-plus-circle"></i>',
+                <?= Html::a('<i class="fas fa-plus-circle"></i> Criar',
                     ['create'],
                     [
                         'class' => 'btn btn-success',
@@ -35,7 +35,7 @@ $this->title = 'Gestão de Tipos de Prioridades';
                     'description',
                     [
                         'template' => '{update} {delete}',
-                        'class' => ActionColumn::className(),
+                        'class' => ActionColumn::class,
                         'urlCreator' => function ($action, Priority $model, $key, $index, $column) {
                             return Url::toRoute([$action, 'id' => $model->id]);
                         }

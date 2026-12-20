@@ -3,7 +3,7 @@
 use common\models\Entity;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
+use backend\widgets\ActionColumn;
 use yii\grid\GridView;
 
 /** @var yii\web\View $this */
@@ -41,7 +41,7 @@ $this->title = 'Gestão de Entidades';
                     ],
                     [
                         'template' => '{delete}',
-                        'class' => ActionColumn::className(),
+                        'class' => ActionColumn::class,
                         'urlCreator' => function ($action, Entity $model, $key, $index, $column) {
                             return Url::toRoute([$action, 'id' => $model->id]);
                         }

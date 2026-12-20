@@ -24,11 +24,15 @@ window.initCopMapReadOnly = function (opts) {
         minZoom: opts.minZoom ?? -2,
         maxZoom: opts.maxZoom ?? 4,
         zoomControl: false,
+        zoomDelta: 0.25,
         zoomSnap: 0.01,
         attributionControl: false,
         scrollWheelZoom: opts.scrollWheelZoom ?? false,
     });
 
+    if (opts.zoomControls) {
+        L.control.zoom({position: 'topleft', zoomInTitle: 'Ampliar', zoomOutTitle: 'Reduzir'}).addTo(map);
+    }
     const bounds = [[0, 0], [IMG_H, IMG_W]];
 
     L.imageOverlay(opts.imageUrl, bounds).addTo(map);
@@ -100,11 +104,11 @@ window.initCopMapReadOnly = function (opts) {
                 const wrapper = L.DomUtil.create('div', 'cop-layer-filter-wrapper');
 
                 wrapper.innerHTML = `
-                <button type="button" class="cop-layer-filter-toggle" title="Mostrar/ocultar filtros">
+                <button type="button" class="cop-layer-filter-toggle" title="Filtros do mapa" aria-label="Filtros do mapa" aria-expanded="false">
                     <i class="fas fa-layer-group"></i>
                 </button>
 
-                <div class="cop-layer-filter-panel is-open">
+                <div class="cop-layer-filter-panel is-closed" hidden>
                     <div class="cop-layer-filter-header">
                         <div>
                             <strong class="cop-layer-filter-title">Filtros</strong>
@@ -136,8 +140,8 @@ window.initCopMapReadOnly = function (opts) {
                 const panel = wrapper.querySelector('.cop-layer-filter-panel');
 
                 toggleBtn.addEventListener('click', function () {
-                    panel.classList.toggle('is-open');
-                    panel.classList.toggle('is-closed');
+                    toggleBtn.setAttribute('aria-expanded', String(panel.classList.toggle('is-open')));
+                    panel.hidden = panel.classList.toggle('is-closed');
                 });
 
                 wrapper.querySelectorAll('input[type="checkbox"]').forEach(input => {
@@ -165,7 +169,7 @@ window.initCopMapReadOnly = function (opts) {
 
                 wrapper.innerHTML = `
                 <i class="fas fa-sync-alt"></i>
-                <span>Última atualização: --</span>
+                <span>Mapa · --</span>
             `;
 
                 L.DomEvent.disableClickPropagation(wrapper);
@@ -192,7 +196,7 @@ window.initCopMapReadOnly = function (opts) {
 
         lastUpdateControl.innerHTML = `
         <i class="fas fa-sync-alt"></i>
-        <span>Última atualização: ${now.toLocaleTimeString('pt-PT')}</span>
+        <span>Mapa · ${now.toLocaleTimeString('pt-PT', {timeZone: 'Europe/Lisbon'})}</span>
     `;
     }
 
@@ -266,12 +270,22 @@ window.initCopMapReadOnly = function (opts) {
             .replaceAll("'", '&#039;');
     }
 
-    function getLocationIcon(entityType, locationTypeId, statusType) {
+    function bedColor(item) {
+        const free = Number(item.capacity_available);
+        const total = Number(item.capacity_total);
+        // Mesmos limites usados em LodgingSite::getAvailableBeds().
+        if (item.capacity_available == null || !Number.isFinite(free)) return 'default';
+        if (free <= 0) return 'red';
+        if (!(total > 0)) return 'default';
+        return free / total < 0.20 ? 'yellow' : 'green';
+    }
+
+    function getLocationIcon(entityType, locationTypeId, statusType, item) {
         const base = opts.iconsBaseUrl || '';
 
         if (entityType === 'lodging_site') {
             return L.icon({
-                iconUrl: base + '/house-default.png',
+                iconUrl: base + '/house-' + bedColor(item) + '.png',
                 iconSize: [26, 26],
                 iconAnchor: [13, 13],
                 popupAnchor: [0, -12]
@@ -432,7 +446,7 @@ window.initCopMapReadOnly = function (opts) {
     function renderFeatures(featureCollection) {
         if (!featureCollection || !Array.isArray(featureCollection.features)) {
             console.warn('initCopMapReadOnly: featureCollection inválida');
-            return;
+            throw new Error('Dados do mapa inválidos');
         }
 
         allMapLayers.forEach(layer => {
@@ -447,6 +461,13 @@ window.initCopMapReadOnly = function (opts) {
             onEachFeature: function (feature, layer) {
                 const item = feature.properties || {};
                 const entityType = item.entity_type || 'location';
+
+                const beds = entityType === 'lodging_site'
+                    ? ' · ' + (item.capacity_available ?? '—') + '/' + (item.capacity_total ?? '—') + ' camas livres'
+                    : '';
+                const label = (item.name || 'Local') + beds;
+                layer.bindTooltip(escapeHtml(label), {className: 'cop-map-label', direction: 'auto'});
+                if (layer instanceof L.Marker) layer.options.alt = label;
 
                 if (entityType === 'location') {
                     const locationType = item.location_type_name ?? item.location_type ?? '—';
@@ -547,7 +568,7 @@ window.initCopMapReadOnly = function (opts) {
 
                 if (entityType === 'lodging_site') {
                     return {
-                        color: '#4dabf7',
+                        color: getStatusColor(bedColor(item).toUpperCase()),
                         weight: 3,
                         fillOpacity: 0.2
                     };
@@ -572,7 +593,7 @@ window.initCopMapReadOnly = function (opts) {
                     ? '#4dabf7'
                     : getStatusColor(statusType);
 
-                const customIcon = getLocationIcon(entityType, item.location_type_id, statusType);
+                const customIcon = getLocationIcon(entityType, item.location_type_id, statusType, item);
 
                 if (customIcon) {
                     return L.marker(latlng, {

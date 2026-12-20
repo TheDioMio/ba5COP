@@ -28,7 +28,7 @@ YiiAsset::register($this);
         </div>
 
         <div class="d-flex gap-2">
-            <?= Html::a('<i class="fas fa-arrow-left"></i>',
+            <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar',
                 ['index'],
                 [
                     'class' => 'btn btn-outline-secondary',
@@ -36,7 +36,7 @@ YiiAsset::register($this);
                 ]
             ) ?>
 
-            <?= Html::a('<i class="fas fa-edit"></i>',
+            <?= Html::a('<i class="fas fa-edit"></i> Editar',
                 ['update', 'id' => $model->id],
                 [
                     'class' => 'btn btn-primary',
@@ -47,14 +47,14 @@ YiiAsset::register($this);
             <?php
             // não deixar apagar o próprio user logado
             if ((int)$model->id === (int)Yii::$app->user->id) {
-                echo Html::a('<i class="fas fa-trash"></i>', ['delete', '#'], [
+                echo Html::a('<i class="fas fa-trash"></i> Eliminar', ['delete', '#'], [
                     'class' => 'btn btn-danger',
                     'title' => 'Apagar',
                     'onclick' => 'return false;',
                     'style' => 'opacity: 0.5; cursor: not-allowed;',
                 ]);
             } else {
-                echo Html::a('<i class="fas fa-trash"></i>', ['delete', 'id' => $model->id], [
+                echo Html::a('<i class="fas fa-trash"></i> Eliminar', ['delete', 'id' => $model->id], [
                     'class' => 'btn btn-danger',
                     'title' => 'Apagar',
                     'data' => [

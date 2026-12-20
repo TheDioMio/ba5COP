@@ -9,13 +9,12 @@ class DashboardAsset extends AssetBundle
     public $basePath = '@webroot';
     public $baseUrl = '@web';
 
-    public $css = [
-        'css/dashboard.css',
-    ];
-
-    public $js = [
-        'js/dashboard.js',
-    ];
+    public function init()
+    {
+        parent::init();
+        $this->css = ['css/dashboard.css?v=' . filemtime($this->basePath . '/css/dashboard.css')];
+        $this->js = ['js/dashboard.js?v=' . filemtime($this->basePath . '/js/dashboard.js')];
+    }
 
     public $depends = [
         'frontend\assets\AppAsset',

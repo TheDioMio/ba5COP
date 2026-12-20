@@ -11,7 +11,7 @@ $this->title = 'Gestão do Tipo de Entidades';
     <div class="card card-outline card-success shadow-sm">
         <div class="card-header">
             <div class="card-tools">
-                <?= Html::a('<i class="fas fa-arrow-left"></i>',
+                <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar',
                     ['index'],
                     [
                         'class' => 'btn btn-outline-secondary mr-1',

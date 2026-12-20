@@ -12,10 +12,15 @@ use yii\widgets\ActiveForm;
 
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'entity_type_id')->textInput() ?>
+    <fieldset class="cop-fields">
+        <legend>Dados do registo</legend>
+        <?= $form->field($model, 'entity_type_id')->dropDownList(
+            \common\models\EntityType::dropDown(), ['prompt' => 'Selecionar…']
+        )->label('Tipo de entidade') ?>
+    </fieldset>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Guardar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

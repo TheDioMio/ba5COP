@@ -1,0 +1,31 @@
+body:has(.cop-login) {
+    background: radial-gradient(ellipse at 70% 0, #17304c, #09131f 70%);
+    color: #eef6ff;
+}
+.cop-login {
+    display: grid;
+    place-items: center;
+    min-height: calc(100dvh - 180px);
+    padding: 2rem 0;
+    font: 1rem/1.5 "Segoe UI", system-ui, sans-serif;
+}
+.cop-login-panel {
+    width: min(100%, 26rem);
+    background: #101e2e;
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    border-radius: 20px;
+    border: 1px solid #2c4056;
+    box-shadow: 0 24px 70px #0005;
+}
+.cop-login header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+.cop-login header span { color: #61dfd0; font-size: .8rem; font-weight: 700; letter-spacing: .12em; }
+.cop-login h1 { font-size: 1.5rem; margin: .25rem 0 0; color: inherit; }
+.cop-login label { color: #dfedfb; }
+.cop-login .form-control { background: #081522; color: white; border: 1px solid #506680; }
+.cop-login :is(.form-control, .btn) { border-radius: 10px; padding: .75rem; }
+.cop-login .btn { background: #225fcc; font-weight: 600; color: white; }
+.cop-login .btn:hover { background: #194ea9; }
+.cop-login .form-control:focus { border-color: #61dfd0; box-shadow: 0 0 0 3px #61dfd032; }
+.cop-login .invalid-feedback { color: #ff9a9a; }
+.cop-login .is-invalid { border-color: #ff9a9a; }
+body:has(.cop-login) .footer p { color: #afc1d5; }

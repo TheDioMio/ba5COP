@@ -5,13 +5,13 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var common\models\Unit $model */
 
-$this->title = 'Create Unit';
-$this->params['breadcrumbs'][] = ['label' => 'Units', 'url' => ['index']];
+$this->title = 'Criar unidade';
+$this->params['breadcrumbs'][] = ['label' => 'Unidades', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="unit-create">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+    <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
 
     <?= $this->render('_form', [
         'model' => $model,

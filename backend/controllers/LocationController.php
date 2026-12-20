@@ -170,7 +170,11 @@ class LocationController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        if ($this->findModel($id)->delete() === 1) {
+            Yii::$app->session->setFlash('success', 'Registo eliminado.');
+        } else {
+            Yii::$app->session->setFlash('warning', 'O registo não foi eliminado.');
+        }
 
         return $this->redirect(['index']);
     }

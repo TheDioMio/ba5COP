@@ -12,20 +12,26 @@ use yii\widgets\ActiveForm;
 
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'reason')->textInput(['maxlength' => true]) ?>
+    <fieldset class="cop-fields">
+        <legend>Decisão</legend>
+        <?= $form->field($model, 'reason')->textInput(['maxlength' => true])->label('Motivo') ?>
 
-    <?= $form->field($model, 'impact')->textInput(['maxlength' => true]) ?>
+        <?= $form->field($model, 'impact')->textInput(['maxlength' => true])->label('Impacto') ?>
+    </fieldset>
 
-    <?= $form->field($model, 'decided_by')
-        ->dropDownList($usersArray, ['prompt' => '-- DECIDIDO POR --'])
-        ->label('Decidido por') ?>
+    <fieldset class="cop-fields">
+        <legend>Decisor e estado</legend>
+        <?= $form->field($model, 'decided_by')
+            ->dropDownList($usersArray, ['prompt' => '-- DECIDIDO POR --'])
+            ->label('Decidido por') ?>
 
-    <?= $form->field($model, 'status_type_id')
-        ->dropDownList($statusArray, ['prompt' => '-- STATUS --'])
-        ->label('Status') ?>
+        <?= $form->field($model, 'status_type_id')
+            ->dropDownList($statusArray, ['prompt' => 'Selecione o estado'])
+            ->label('Estado') ?>
+    </fieldset>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Guardar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

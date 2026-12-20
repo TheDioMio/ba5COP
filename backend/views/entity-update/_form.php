@@ -12,16 +12,26 @@ use yii\widgets\ActiveForm;
 
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'entity_id')->textInput() ?>
+    <fieldset class="cop-fields">
+        <legend>Referência</legend>
+        <?= $form->field($model, 'entity_id')->dropDownList(
+            \common\models\Entity::dropDown(), ['prompt' => 'Selecionar…']
+        )->label('Entidade') ?>
 
-    <?= $form->field($model, 'created_by')->textInput() ?>
+        <?= $form->field($model, 'created_by')->dropDownList(
+            \common\models\User::find()->select('username')->indexBy('id')->orderBy('username')->column(), ['prompt' => 'Selecionar…']
+        )->label('Criado por') ?>
+    </fieldset>
 
-    <?= $form->field($model, 'created_at')->textInput() ?>
+    <fieldset class="cop-fields">
+        <legend>Atualização</legend>
+        <?= $form->field($model, 'created_at')->textInput()->label('Data de criação') ?>
 
-    <?= $form->field($model, 'note')->textInput(['maxlength' => true]) ?>
+        <?= $form->field($model, 'note')->textInput(['maxlength' => true])->label('Nota') ?>
+    </fieldset>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Guardar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>

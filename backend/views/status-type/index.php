@@ -3,20 +3,20 @@
 use common\models\StatusType;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
+use backend\widgets\ActionColumn;
 use yii\grid\GridView;
 
 /** @var yii\web\View $this */
 /** @var app\models\StatusTypeSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
 
-$this->title = 'Gestão de Tipos de Status';
+$this->title = 'Gestão de estados';
 ?>
 <div class="status-type-index container-fluid">
     <div class="card card-outline card-primary shadow-sm">
         <div class="card-header">
             <div class="card-tools float-right">
-                <?= Html::a('<i class="fas fa-plus-circle"></i>',
+                <?= Html::a('<i class="fas fa-plus-circle"></i> Criar',
                     ['create'],
                     [
                         'class' => 'btn btn-success',
@@ -47,7 +47,7 @@ $this->title = 'Gestão de Tipos de Status';
                         ]),
                     ],
                     [
-                        'class' => ActionColumn::className(),
+                        'class' => ActionColumn::class,
                         'template' => '{update} {delete}',
                         'urlCreator' => function ($action, StatusType $model, $key, $index, $column) {
                             return Url::toRoute([$action, 'id' => $model->id]);

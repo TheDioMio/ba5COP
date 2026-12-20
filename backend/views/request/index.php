@@ -3,7 +3,7 @@
 use common\models\Request;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
+use backend\widgets\ActionColumn;
 use yii\grid\GridView;
 
 /** @var yii\web\View $this */
@@ -62,7 +62,7 @@ $this->title = 'Gestão de Pedidos';
                 </div>
 
                 <div class="card-tools">
-                    <?= Html::a('<i class="fas fa-plus-circle"></i>', ['create'], [
+                    <?= Html::a('<i class="fas fa-plus-circle"></i> Criar', ['create'], [
                         'class' => 'btn btn-success',
                         'title' => 'Criar',
                     ]) ?>

@@ -1,7 +1,7 @@
 <?php
 
 use common\models\LodgingSite;
-use yii\grid\ActionColumn;
+use backend\widgets\ActionColumn;
 use yii\grid\GridView;
 use yii\helpers\Html;
 use yii\helpers\Url;

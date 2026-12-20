@@ -116,6 +116,7 @@ class IncidentController extends Controller
             $model->load($this->request->post());
 
             if (Entity::saveWithEntity($model)) {
+                Yii::$app->session->setFlash('success', 'Registo criado.');
                 return $this->redirect(['index']);
             }
         } else {
@@ -150,6 +151,7 @@ class IncidentController extends Controller
         $arrayUsers = User::dropDown();
 
         if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
+            Yii::$app->session->setFlash('success', 'Alterações guardadas.');
             return $this->redirect(['index']);
         }
 

@@ -23,7 +23,7 @@ $ldel = Url::to(['/lodging-site/map-delete', 'id' => '__ID__']);
 
 $csrf = Yii::$app->request->csrfToken;
 
-$this->title = '    ';
+$this->title = 'Mapa operacional';
 ?>
 
 <div class="container-fluid cop-admin-home">

@@ -21,12 +21,12 @@ $this->title = 'Gestão de Alojamentos';
         </div>
 
         <div class="d-flex gap-2">
-            <?= Html::a('<i class="fas fa-arrow-left"></i>', ['index'], [
+            <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar', ['index'], [
                 'class' => 'btn btn-outline-secondary',
                 'title' => 'Voltar',
             ]) ?>
 
-            <?= Html::a('<i class="fas fa-edit"></i>', ['update', 'id' => $model->id], [
+            <?= Html::a('<i class="fas fa-edit"></i> Editar', ['update', 'id' => $model->id], [
                 'class' => 'btn btn-primary',
                 'title' => 'Editar alojamento',
             ]) ?>
@@ -188,15 +188,16 @@ $this->title = 'Gestão de Alojamentos';
                         'format' => 'raw',
                         'value' => function ($model) {
                             if ($model->checkout_at == null) {
-                                return Html::a('CHECKOUT', ['/lodging-entry/checkout', 'id' => $model->id], [
+                                return Html::a('Registar saída', ['/lodging-entry/checkout', 'id' => $model->id], [
                                     'class' => 'btn btn-xs btn-danger btn-block',
                                     'data' => [
                                         'method' => 'post',
+                                        'confirm' => 'Confirmar a saída deste alojamento?',
                                     ],
                                 ]);
                             }
 
-                            return Html::a('FEITO!', ['#'], [
+                            return Html::a('Saída registada', ['#'], [
                                 'class' => 'btn btn-xs btn-success btn-block disabled',
                                 'data' => [
                                     'method' => 'post',

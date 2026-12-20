@@ -3,7 +3,7 @@
 use common\models\User;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
+use backend\widgets\ActionColumn;
 use yii\grid\GridView;
 
 /** @var yii\web\View $this */
@@ -16,7 +16,7 @@ $this->title = 'Gestão de Utilizadores';
     <div class="card card-outline card-primary shadow-sm">
         <div class="card-header">
             <div class="card-tools float-right">
-                <?= Html::a('<i class="fas fa-plus-circle"></i>',
+                <?= Html::a('<i class="fas fa-plus-circle"></i> Criar',
                     ['create'],
                     [
                         'class' => 'btn btn-success',
@@ -36,7 +36,7 @@ $this->title = 'Gestão de Utilizadores';
                     'email:email',
                     [
                         'attribute' => 'role_description',
-                        'label' => 'Role',
+                        'label' => 'Perfil',
                         'value' => function ($model) {
                             $rolesByUser = Yii::$app->authManager->getRolesByUser($model->id);
                             $role = reset($rolesByUser); // 1 role por user
@@ -45,7 +45,7 @@ $this->title = 'Gestão de Utilizadores';
                         'filter' => $roleFilter, // dropdown
                     ],
                     [
-                        'label' => 'Status',
+                        'label' => 'Estado',
                         'attribute' => 'status',
                         'format' => 'raw', //Tem que ser raw, para os botões serem renderizados (Botões HTML)
                         'value' => function ($model) use ($userLogado) {
@@ -63,6 +63,7 @@ $this->title = 'Gestão de Utilizadores';
                                     'class' => 'btn btn-xs btn-success btn-block',
                                     'data' => [
                                         'method' => 'post',
+                                        'confirm' => 'Alterar o estado de acesso deste utilizador?',
                                     ],
                                 ]);
                             } else if ($model->status == 9 && $model->id != $userLogado->id){
@@ -71,6 +72,7 @@ $this->title = 'Gestão de Utilizadores';
                                     'class' => 'btn btn-xs btn-secondary btn-danger btn-block',
                                     'data' => [
                                         'method' => 'post',
+                                        'confirm' => 'Alterar o estado de acesso deste utilizador?',
                                     ],
                                 ]);
                             } else {
@@ -87,7 +89,7 @@ $this->title = 'Gestão de Utilizadores';
                         'contentOptions' => ['style' => 'width: 100px; text-align: center;'],
                     ],
                     [
-                        'class' => ActionColumn::className(),
+                        'class' => ActionColumn::class,
                         'urlCreator' => function ($action, User $model) {
                             return Url::toRoute([$action, 'id' => $model->id]);
                         },

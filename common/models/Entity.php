@@ -3,7 +3,6 @@
 namespace common\models;
 
 use Yii;
-use yii\helpers\ArrayHelper;
 
 /**
  * This is the model class for table "entity".
@@ -145,44 +144,37 @@ class Entity extends \yii\db\ActiveRecord
      */
     public static function dropDown(): array
     {
-        $rows = self::find()
-            ->select(['id', 'entity_type_id'])
+        $entities = self::find()
+            ->with([
+                'entityType',
+                'tasks' => static fn($q) => $q->select(['entity_id', 'title']),
+                'incidents' => static fn($q) => $q->select(['entity_id', 'title']),
+                'requests' => static fn($q) => $q->select(['entity_id', 'origin']),
+                'locations' => static fn($q) => $q->select(['entity_id', 'name']),
+                'decisionLogs' => static fn($q) => $q->select(['entity_id', 'reason']),
+            ])
             ->orderBy(['id' => SORT_ASC])
-            ->asArray()
             ->all();
 
-        return ArrayHelper::map($rows, 'id', 'id');
+        $options = [];
+        foreach ($entities as $entity) {
+            $type = $entity->entityType->name ?? 'Entidade';
+            $options[$entity->id] = $type . ' #' . $entity->id . ' · ' . ($entity->entityName ?? 'Sem nome');
+        }
+        return $options;
     }
 
-    /**
-     * Converte de id para nome contreto da entidade
-     * [id => task/incident/request.title]
-     */
     public function getEntityName()
     {
-        if ($task = Task::find()->where(['entity_id' => $this->id])->one()) {
-            return $task->title;
-        }
-
-        if ($incident = Incident::find()->where(['entity_id' => $this->id])->one()) {
-            return $incident->title;
-        }
-
-        if ($request = Request::find()->where(['entity_id' => $this->id])->one()) {
-            return $request->origin;
-        }
-
-        if ($location = Location::find()->where(['entity_id' => $this->id])->one()) {
-            return $location->name;
-        }
-
-        if ($decision = DecisionLog::find()->where(['entity_id' => $this->id])->one()) {
-            return $decision->reason;
-        }
-
-        return null;
+        return match ((int) $this->entity_type_id) {
+            self::TASK_ID => $this->tasks[0]->title ?? null,
+            self::INCIDENT_ID => $this->incidents[0]->title ?? null,
+            self::REQUEST_ID => $this->requests[0]->origin ?? null,
+            self::LOCATION_ID => $this->locations[0]->name ?? null,
+            self::DECISION_ID => $this->decisionLogs[0]->reason ?? null,
+            default => null,
+        };
     }
-
 
     /** Guarda a entidade e o registo associado na mesma transação. */
     public static function saveWithEntity(Location|Incident|Task|Request|DecisionLog $model): bool

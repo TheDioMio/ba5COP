@@ -2,6 +2,7 @@
 /* @var $content string */
 
 use yii\bootstrap4\Breadcrumbs;
+use yii\helpers\Html;
 ?>
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->
@@ -36,6 +37,11 @@ use yii\bootstrap4\Breadcrumbs;
 
     <!-- Main content -->
     <div class="content">
+        <?php foreach (['success' => 'success', 'warning' => 'warning', 'error' => 'danger', 'danger' => 'danger', 'info' => 'info'] as $key => $type): ?>
+            <?php foreach ((array) Yii::$app->session->getFlash($key, [], true) as $message): ?>
+                <div class="alert alert-<?= $type ?>" role="alert"><?= Html::encode($message) ?></div>
+            <?php endforeach; ?>
+        <?php endforeach; ?>
         <?= $content ?><!-- /.container-fluid -->
     </div>
     <!-- /.content -->

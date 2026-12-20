@@ -5,16 +5,13 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var common\models\DecisionLog $model */
 
-$this->title = 'Gestão do Log de Decisões';
+$this->title = 'Registo de decisões';
 ?>
 <div class="decision-log-update container-fluid">
     <div class="card card-outline card-success shadow-sm">
         <div class="card-header">
             <div class="card-tools">
-                <?= Html::button('<i class="fas fa-arrow-left"></i>', [
-                    'class' => 'btn btn-default',
-                    'onclick' => 'history.back();',
-                ]) ?>
+                <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
             </div>
         </div>
         <div class="card-body">

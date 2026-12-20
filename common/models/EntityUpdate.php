@@ -65,4 +65,8 @@ class EntityUpdate extends \yii\db\ActiveRecord
         return $this->hasOne(Entity::class, ['id' => 'entity_id']);
     }
 
+    public function getCreatedBy()
+    {
+        return $this->hasOne(User::class, ['id' => 'created_by']);
+    }
 }

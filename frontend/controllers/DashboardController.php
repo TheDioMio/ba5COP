@@ -75,6 +75,9 @@ class DashboardController extends Controller
             throw new ForbiddenHttpException('Sem permissão para ver a dashboard do COP');
         }
 
+        $now = time();
+        $yesterday = date('Y-m-d H:i:s', $now - 86400);
+
         //--- INCIDENTES - SEGURANÇA ---
         //total de incidentes (geral)
         $securityIncidents = Incident::incidentTotal(IncidentType::SECURITY);
@@ -99,9 +102,7 @@ class DashboardController extends Controller
         $occupiedBeds = LodgingSite::getTotalOccupiedBeds();
         $availableBeds = LodgingSite::getTotalAvailableBeds();
         $unavailableBeds = LodgingSite::getTotalUnavailableBeds();
-        $availableBedsYesterday = LodgingSite::getTotalAvailableBedsAt(
-            date('Y-m-d H:i:s', strtotime('-1 day'))
-        );
+        $availableBedsYesterday = LodgingSite::getTotalAvailableBedsAt($yesterday);
         $availableBedsDifference24H = $availableBeds - $availableBedsYesterday;
 
         //Data provider para o widget do KPI (listagem dos alojamentos com camas disponíveis)
@@ -144,10 +145,6 @@ class DashboardController extends Controller
         $acceptedExternalRequests = Request::getExternalAccepted();
         //pedidos novos nas ultimas 24h e que ainda estao no status "new"
         $newExternalRequests = Request::getExternalNew();
-        $activeExternalRequestsYesterday = Request::getActiveExternalAt(
-            date('Y-m-d H:i:s', strtotime('-1 day'))
-        );
-        $externalRequestsDifference24H = count($activeExternalRequests) - $activeExternalRequestsYesterday;
 
         //Data provider para o widget do KPI
         $externalRequestsProvider = new ActiveDataProvider([
@@ -171,22 +168,15 @@ class DashboardController extends Controller
             'pagination' => false,
             'sort' => false,
         ]);
-        $activeCriticalTasksYesterday = Task::getActiveCriticalTasksAt(
-            date('Y-m-d H:i:s', strtotime('-1 day'))
-        );
-
-        $criticalTasksDifference24H = count($activeCriticalTasks) - $activeCriticalTasksYesterday;
-
-
 
         // --- FIM TAREFAS CRÍTICAS ---
 
 
         // --- EFETIVOS EXTERNOS ---
         //Efetivos externos, devolve um INT.
-        $externalOccupancy = LodgingEntry::getExternalOccupancy();
+        $externalOccupancy = (int) LodgingEntry::getExternalOccupancy();
         //Diferença de efetivos de hoje para ontem
-        $yesterdayOccupancy = LodgingEntry::getExternalOccupancyAt(date('Y-m-d H:i:s', strtotime('-1 day')));
+        $yesterdayOccupancy = LodgingEntry::getExternalOccupancyAt($yesterday);
         $externalOccupancyDifference24H = $externalOccupancy - $yesterdayOccupancy;
         //Data provider para o widget do KPI
         $externalOccupancyProvider = new ActiveDataProvider([
@@ -372,49 +362,36 @@ class DashboardController extends Controller
             ? 'success'
             : ($availableBeds > 5 ? 'warning' : 'danger');
 
-        $externalOccupancyTrend = $this->getTrendFromDifference($externalOccupancyDifference24H);
+        $externalOccupancyState = $externalOccupancy > 0 ? 'success' : 'danger';
 
-        $externalOccupancyState = $externalOccupancy > 0
-            ? 'success'
-            : 'danger';
+        // Os estados atuais não permitem reconstruir quantos registos estavam ativos ontem.
+        $counts = [
+            'security' => $securityCount,
+            'water' => $waterCount,
+            'externalRequests' => $externalRequestsCount,
+            'criticalTasks' => $criticalTasksCount,
+        ];
+        $baseline = $this->recordCounts($counts, $now);
 
         $kpis = [
-            // Só semáforo
-            'security' => $this->buildKpi($securityState),
             'perimeter' => $this->buildKpi($perimeterState),
             'energy' => $this->buildKpi($energyState),
-            'water' => $this->buildKpi($waterState),
             'mobility' => $this->buildKpi($mobilityState),
-            'criticalTasks' => $this->buildKpi(
-                $criticalTasksState,
-                $this->getTrendFromDifference($criticalTasksDifference24H),
-                false
-            ),
             'meteo' => $this->buildKpi('success'),
-
-            // Semáforo + tendência real
-            // Mais camas disponíveis = bom.
-            'beds' => $this->buildKpi(
-                $bedsState,
-                $this->getTrendFromDifference($availableBedsDifference24H),
-                true
-            ),
-
-            // Mais efetivos externos = mais pressão sobre alojamento/apoios, portanto pode ser mau.
-            'externalOccupancy' => $this->buildKpi(
-                $externalOccupancyState,
-                $this->getTrendFromDifference($externalOccupancyDifference24H),
-                true
-            ),
-
-            // Mais pedidos externos pendentes = pior.
-            'externalRequests' => $this->buildKpi(
-                $externalRequestsState,
-                $this->getTrendFromDifference($externalRequestsDifference24H),
-                false
-            ),
+            'beds' => $this->buildKpi($bedsState, $availableBedsDifference24H, true),
+            'externalOccupancy' => $this->buildKpi($externalOccupancyState, $externalOccupancyDifference24H, true),
         ];
 
+        // Menos incidentes, pedidos pendentes ou tarefas críticas em aberto é favorável.
+        foreach ([
+            'security' => $securityState,
+            'water' => $waterState,
+            'externalRequests' => $externalRequestsState,
+            'criticalTasks' => $criticalTasksState,
+        ] as $key => $state) {
+            $difference = $baseline ? $counts[$key] - $baseline['counts'][$key] : null;
+            $kpis[$key] = $this->buildKpi($state, $difference, false);
+        }
 
         return $this->render('index', [
             'availableBeds' => $availableBeds,
@@ -490,13 +467,11 @@ class DashboardController extends Controller
             'inopPtsProvider' => $inopPtsProvider,
             'totalOpPts' => $totalOpPts,
             'kpis' => $kpis,
-            'availableBedsDifference24H' => $availableBedsDifference24H,
-            'externalRequestsDifference24H' => $externalRequestsDifference24H,
-            'criticalTasksDifference24H' => $criticalTasksDifference24H,
+            'observedSince' => $baseline['time'] ?? null,
             'taskStatusFilter' => $taskStatusFilter,
             'taskStatusOptions' => $taskStatusOptions,
-            '$externalEntries24H' => $externalEntries24H,
-            '$externalExits24H' => $externalEntries24H,
+            'externalEntries24H' => $externalEntries24H,
+            'externalExits24H' => $externalExits24H,
         ]);
     }
 
@@ -530,9 +505,31 @@ class DashboardController extends Controller
         return ['success' => false, 'message' => 'Sem dados meteorológicos disponíveis.'];
     }
 
-    private function buildKpi(string $state, ?string $trend = null, bool $trendUpIsGood = true): array
+    /**
+     * Compara com a primeira leitura disponível nas últimas 24 h.
+     * Guarda apenas totais e limita o histórico a uma amostra por cinco minutos.
+     */
+    private function recordCounts(array $counts, int $now): ?array
     {
+        $key = [__METHOD__, Yii::$app->db->dsn];
+        $history = Yii::$app->cache->get($key) ?: [];
+        $history = array_filter($history, static fn($row) =>
+            $row['time'] >= $now - 86400 && $row['time'] <= $now
+        );
+        $baseline = reset($history) ?: null;
+        $last = end($history);
+        if (!$last || $now - $last['time'] >= 300) {
+            $history[] = ['time' => $now, 'counts' => $counts];
+            Yii::$app->cache->set($key, array_values($history), 86400);
+        }
+        return $baseline;
+    }
+
+    private function buildKpi(string $state, ?int $difference = null, bool $trendUpIsGood = true): array
+    {
+        $trend = $difference === null ? null : $this->getTrendFromDifference($difference);
         return [
+            'difference' => $difference,
             'state' => $state,
             'stateClass' => $this->kpiStateClass($state),
 

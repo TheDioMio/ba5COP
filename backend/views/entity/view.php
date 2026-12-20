@@ -6,21 +6,20 @@ use yii\widgets\DetailView;
 /** @var yii\web\View $this */
 /** @var common\models\Entity $model */
 
-$this->title = $model->id;
-$this->params['breadcrumbs'][] = ['label' => 'Entities', 'url' => ['index']];
+$this->title = $model->entityName ?? $model->id;
+$this->params['breadcrumbs'][] = ['label' => 'Entidades', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
 <div class="entity-view">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
     <p>
-        <?= Html::a('Update', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id], [
+        <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+        <?= Html::a('Editar', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
+        <?= Html::a('Eliminar', ['delete', 'id' => $model->id], [
             'class' => 'btn btn-danger',
             'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
+                'confirm' => 'Eliminar este registo? Esta ação não pode ser anulada.',
                 'method' => 'post',
             ],
         ]) ?>
@@ -30,7 +29,7 @@ $this->params['breadcrumbs'][] = $this->title;
         'model' => $model,
         'attributes' => [
             'id',
-            'entity_type_id',
+            ['label' => 'Tipo de entidade', 'value' => $model->entityType->name ?? '—'],
         ],
     ]) ?>
 

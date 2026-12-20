@@ -5,14 +5,14 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var common\models\Unit $model */
 
-$this->title = 'Update Unit: ' . $model->name;
-$this->params['breadcrumbs'][] = ['label' => 'Units', 'url' => ['index']];
+$this->title = 'Editar unidade · ' . $model->name;
+$this->params['breadcrumbs'][] = ['label' => 'Unidades', 'url' => ['index']];
 $this->params['breadcrumbs'][] = ['label' => $model->name, 'url' => ['view', 'id' => $model->id]];
-$this->params['breadcrumbs'][] = 'Update';
+$this->params['breadcrumbs'][] = 'Editar';
 ?>
 <div class="unit-update">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+    <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
 
     <?= $this->render('_form', [
         'model' => $model,

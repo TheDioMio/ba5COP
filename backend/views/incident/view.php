@@ -7,20 +7,19 @@ use yii\widgets\DetailView;
 /** @var common\models\Incident $model */
 
 $this->title = $model->title;
-$this->params['breadcrumbs'][] = ['label' => 'Incidents', 'url' => ['index']];
+$this->params['breadcrumbs'][] = ['label' => 'Incidentes', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 \yii\web\YiiAsset::register($this);
 ?>
 <div class="incident-view">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
     <p>
-        <?= Html::a('Update', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id], [
+        <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
+        <?= Html::a('Editar', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
+        <?= Html::a('Eliminar', ['delete', 'id' => $model->id], [
             'class' => 'btn btn-danger',
             'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
+                'confirm' => 'Eliminar este registo? Esta ação não pode ser anulada.',
                 'method' => 'post',
             ],
         ]) ?>
@@ -30,14 +29,14 @@ $this->params['breadcrumbs'][] = $this->title;
         'model' => $model,
         'attributes' => [
             'id',
-            'location_id',
+            ['label' => 'Localização', 'value' => $model->location->name ?? '—'],
             'title',
             'description',
-            'incident_type_id',
-            'priority_id',
-            'status_type_id',
-            'reported_by',
-            'entity_id',
+            ['label' => 'Tipo de incidente', 'value' => $model->incidentType->description ?? '—'],
+            ['label' => 'Prioridade', 'value' => $model->priority->description ?? '—'],
+            ['label' => 'Estado', 'value' => $model->statusType->description ?? '—'],
+            ['label' => 'Reportado por', 'value' => $model->reportedBy->username ?? '—'],
+            ['label' => 'Entidade', 'value' => $model->entity->entityName ?? '—'],
         ],
     ]) ?>
 

@@ -121,6 +121,7 @@ class LodgingEntryController extends Controller
                 return true;
             });
             if ($saved) {
+                Yii::$app->session->setFlash('success', 'Registo criado.');
                 return $this->redirect(['lodging-site/view', 'id' => $model->lodging_site_id]);
             }
         }
@@ -223,10 +224,10 @@ class LodgingEntryController extends Controller
                     if (!$entry->save(false, ['checkout_at'])) {
                         throw new \RuntimeException('Erro ao guardar checkout.');
                     }
-                    Yii::$app->session->setFlash('success', 'Checkout realizado com sucesso.');
+                    Yii::$app->session->setFlash('success', 'Saída registada.');
                 }
             } elseif (!$delete) {
-                Yii::$app->session->setFlash('warning', 'Checkout já foi feito.');
+                Yii::$app->session->setFlash('warning', 'A saída já foi registada.');
             }
             if ($delete && $entry->delete() !== 1) {
                 throw new \RuntimeException('Erro ao apagar entrada.');
@@ -234,6 +235,9 @@ class LodgingEntryController extends Controller
             return $entry->lodging_site_id;
         });
 
+        if ($delete) {
+            Yii::$app->session->setFlash('success', 'Entrada eliminada.');
+        }
         return $this->redirect(['lodging-site/view', 'id' => $siteId]);
     }
 }

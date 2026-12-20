@@ -6,7 +6,7 @@ use common\models\User;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
+use backend\widgets\ActionColumn;
 use yii\grid\GridView;
 
 /** @var yii\web\View $this */
@@ -22,7 +22,7 @@ $users = ArrayHelper::map(User::find()->orderBy('username')->all(), 'id', 'usern
     <div class="card card-outline card-primary shadow-sm">
         <div class="card-header">
             <div class="card-tools float-right">
-                <?= Html::a('<i class="fas fa-plus-circle"></i>',
+                <?= Html::a('<i class="fas fa-plus-circle"></i> Criar',
                     ['create'],
                     [
                         'class' => 'btn btn-success',
@@ -49,7 +49,7 @@ $users = ArrayHelper::map(User::find()->orderBy('username')->all(), 'id', 'usern
                         'attribute' => 'entity_name',
                         'label' => 'Entidade',
                         'value' => function ($model) {
-                            return $model->entity->entityName ?? 'Apagado! Entity ID: ' . $model->entity_id;
+                            return $model->entity->entityName ?? 'Entidade eliminada #' . $model->entity_id;
                         },
                         'filter' => Html::activeTextInput($searchModel, 'entity_name', [
                             'class' => 'form-control',

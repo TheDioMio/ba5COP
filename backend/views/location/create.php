@@ -5,13 +5,13 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var common\models\Location $model */
 
-$this->title = 'Create Location';
-$this->params['breadcrumbs'][] = ['label' => 'Locations', 'url' => ['index']];
+$this->title = 'Criar localização';
+$this->params['breadcrumbs'][] = ['label' => 'Localizações', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="location-create">
 
-    <h1><?= Html::encode($this->title) ?></h1>
+    <?= Html::a('<i class="fas fa-arrow-left"></i> Voltar', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
 
     <?= $this->render('_form', [
         'model' => $model,

@@ -13,22 +13,28 @@ use yii\widgets\ActiveForm;
 
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'email')->textInput() ?>
-    <?= $form->field($model, 'username')->textInput() ?>
+    <fieldset class="cop-fields">
+        <legend>Dados de acesso</legend>
+        <?= $form->field($model, 'email')->textInput()->label('Email') ?>
+        <?= $form->field($model, 'username')->textInput()->label('Utilizador') ?>
 
-    <?= $form->field($model, 'password')
-        ->passwordInput()?>
+        <?= $form->field($model, 'password')
+            ->passwordInput()->label('Palavra-passe') ?>
+    </fieldset>
 
-    <?= $form->field($model, 'role_name')
-        ->dropDownList(
-            ArrayHelper::map($roles, 'name', 'description'),
-            ['prompt' => '-- ROLE --']
-        ) ?>
+    <fieldset class="cop-fields">
+        <legend>Perfil e estado</legend>
+        <?= $form->field($model, 'role_name')
+            ->dropDownList(
+                ArrayHelper::map($roles, 'name', 'description'),
+                ['prompt' => 'Selecione o perfil']
+            )->label('Perfil') ?>
 
-    <?= $form->field($model, 'status')->dropDownList([10 => 'Ativo', 9 => 'Inativo']) ?>
+        <?= $form->field($model, 'status')->dropDownList([10 => 'Ativo', 9 => 'Inativo'])->label('Estado') ?>
+    </fieldset>
 
     <div class="form-group">
-        <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>
+        <?= Html::submitButton('Guardar', ['class' => 'btn btn-success']) ?>
     </div>
 
     <?php ActiveForm::end(); ?>
